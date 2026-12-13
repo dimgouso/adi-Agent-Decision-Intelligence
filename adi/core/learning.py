@@ -49,7 +49,7 @@ def _normalize_weights(weights: dict[str, float]) -> dict[str, float]:
         return {k: 1.0 / n for k in weights}
     # Divide by total, then clamp each weight to MIN_WEIGHT floor.
     # Re-normalize after clamping so the sum remains exactly 1.0.
-    clamped = {k: max(v / total, MIN_WEIGHT) for k, v in weights.items()}
+    clamped = {k: max(v / total, MIN_WEIGHT) if v else 0.0 for k, v in weights.items()}
     clamped_total = sum(clamped.values())
     return {k: v / clamped_total for k, v in clamped.items()}
 
@@ -61,6 +61,8 @@ class LearningEngine:
         self.profiles_dir = Path(profiles_dir)
 
     def _get_profile_path(self, profile_id: str) -> Path:
+        if not profile_id or Path(profile_id).name != profile_id or "\\" in profile_id:
+            raise ValueError("Profile ID must be a single filename component")
         return self.profiles_dir / f"{profile_id}.json"
 
     def _load_raw_profile(self, profile_id: str) -> UserProfile | None:
@@ -115,13 +117,25 @@ class LearningEngine:
             feedback_count=0,
         )
 
-    def update_profile(self, profile_id: str, update: ProfileUpdate) -> WeightProfile:
+    def update_profile(
+        self,
+        profile_id: str,
+        update: ProfileUpdate,
+        *,
+        initial_weights: dict[str, float] | None = None,
+    ) -> WeightProfile:
         raw = self._load_raw_profile(profile_id)
         if raw is None:
             raw = UserProfile(profile_id=profile_id)
 
+        # Anchor the first feedback to the decision the user actually saw.
+        if not raw.weights and initial_weights:
+            raw.weights = initial_weights.copy()
+
         for criterion, delta in update.weight_adjustments.items():
             current = raw.weights.get(criterion, 1.0)
+            if current == 0:
+                continue
             new_weight = current * (1.0 + delta)
             raw.weights[criterion] = max(new_weight, MIN_WEIGHT)
 

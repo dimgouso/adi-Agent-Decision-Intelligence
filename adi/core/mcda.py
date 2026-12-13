@@ -67,6 +67,7 @@ def topsis_score(
     matrix: np.ndarray,
     weights: np.ndarray,
     missing_fill: float = 0.5,
+    fixed_ideals: bool = False,
 ) -> np.ndarray:
     """
     TOPSIS: Technique for Order of Preference by Similarity to Ideal Solution.
@@ -83,15 +84,14 @@ def topsis_score(
     filled = np.where(np.isnan(matrix), missing_fill, matrix)
     weighted = filled * weights[np.newaxis, :]
 
-    ideal_best = np.max(weighted, axis=0)
-    ideal_worst = np.min(weighted, axis=0)
+    ideal_best = weights if fixed_ideals else np.max(weighted, axis=0)
+    ideal_worst = np.zeros_like(weights) if fixed_ideals else np.min(weighted, axis=0)
 
     d_best = np.sqrt(np.sum((weighted - ideal_best) ** 2, axis=1))
     d_worst = np.sqrt(np.sum((weighted - ideal_worst) ** 2, axis=1))
 
     denom = d_best + d_worst
-    scores = np.where(denom == 0, 0.5, d_worst / denom)
-    return scores
+    return np.divide(d_worst, denom, out=np.full_like(denom, 0.5), where=denom != 0)
 
 
 def weighted_sum_score_with_confidence(
@@ -114,22 +114,13 @@ def topsis_score_with_confidence(
     weights: np.ndarray,
     confidence_matrix: np.ndarray,
     missing_fill: float = 0.5,
+    fixed_ideals: bool = False,
 ) -> np.ndarray:
     """
     TOPSIS with per-cell confidence: weighted matrix is (filled * confidence) * weights.
     """
     filled = np.where(np.isnan(matrix), missing_fill, matrix)
-    weighted = filled * confidence_matrix * weights[np.newaxis, :]
-
-    ideal_best = np.max(weighted, axis=0)
-    ideal_worst = np.min(weighted, axis=0)
-
-    d_best = np.sqrt(np.sum((weighted - ideal_best) ** 2, axis=1))
-    d_worst = np.sqrt(np.sum((weighted - ideal_worst) ** 2, axis=1))
-
-    denom = d_best + d_worst
-    scores = np.where(denom == 0, 0.5, d_worst / denom)
-    return scores
+    return topsis_score(filled * confidence_matrix, weights, fixed_ideals=fixed_ideals)
 
 
 def apply_variance_penalty(
@@ -197,23 +188,21 @@ def score_options(
 
     if use_cell:
         if policy.topsis_enabled:
-            raw_scores = topsis_score_with_confidence(matrix, weights, confidence_matrix)
-        else:
-            raw_scores = weighted_sum_score_with_confidence(
-                matrix, weights, confidence_matrix
+            raw_scores = topsis_score_with_confidence(
+                matrix, weights, confidence_matrix, fixed_ideals=policy.fixed_ideals
             )
+        else:
+            raw_scores = weighted_sum_score_with_confidence(matrix, weights, confidence_matrix)
     else:
         if policy.topsis_enabled:
-            raw_scores = topsis_score(matrix, weights)
+            raw_scores = topsis_score(matrix, weights, fixed_ideals=policy.fixed_ideals)
         else:
             raw_scores = weighted_sum_score(matrix, weights)
 
     adjusted = raw_scores.copy()
 
     if policy.strategy == PolicyStrategy.RISK_AVERSE:
-        adjusted = apply_variance_penalty(
-            adjusted, matrix, weights, policy.variance_penalty_factor
-        )
+        adjusted = apply_variance_penalty(adjusted, matrix, weights, policy.variance_penalty_factor)
     elif policy.strategy == PolicyStrategy.EXPLORATORY:
         adjusted = apply_exploration_bonus(adjusted, policy.exploration_bonus_factor)
 

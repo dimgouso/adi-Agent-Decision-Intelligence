@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "engine_version": "0.1.1",
+  "numpy_version": "2.2.6",
+  "created_at": "2026-12-13T09:09:53.227076Z",
+  "case": {
+    "request": {
+      "options": [
+        {
+          "name": "A",
+          "values": [
+            {
+              "criterion_name": "x",
+              "value": 0.0,
+              "confidence": null,
+              "evidence": []
+            }
+          ],
+          "metadata": {}
+        },
+        {
+          "name": "B",
+          "values": [
+            {
+              "criterion_name": "x",
+              "value": 1.0,
+              "confidence": null,
+              "evidence": []
+            }
+          ],
+          "metadata": {}
+        }
+      ],
+      "criteria": [
+        {
+          "name": "x",
+          "weight": 1.0,
+          "direction": "benefit",
+          "fuzzy_set": null,
+          "fuzzy_set_definitions": null,
+          "description": "",
+          "bounds": null
+        }
+      ],
+      "constraints": [],
+      "policy_name": "balanced",
+      "policy_overrides": {},
+      "weight_sampling": null,
+      "profile_id": null,
+      "preferences": null,
+      "context": ""
+    },
+    "config": {
+      "policy": {
+        "version": "1",
+        "min_coverage": 1.0,
+        "min_quality": 0.7,
+        "min_origins": 1,
+        "required_origins": {},
+        "min_margin": 0.02,
+        "min_stability": 0.8,
+        "require_review": true,
+        "critical_criteria": [],
+        "tolerances": {}
+      },
+      "observations": [
+        {
+          "option": "A",
+          "criterion": "x",
+          "source": "panel",
+          "revision": "1",
+          "origin": "panel",
+          "value": 0.0,
+          "quality": 1.0
+        },
+        {
+          "option": "B",
+          "criterion": "x",
+          "source": "panel",
+          "revision": "1",
+          "origin": "panel",
+          "value": 1.0,
+          "quality": 1.0
+        }
+      ],
+      "questions": []
+    }
+  },
+  "ranking": {
+    "best_option": "B",
+    "status": "ranked",
+    "leaders": [
+      "B"
+    ],
+    "effective_weights": {
+      "x": 1.0
+    },
+    "weight_robustness": null,
+    "ranking": [
+      {
+        "option_name": "B",
+        "rank": 1,
+        "score": 1.0,
+        "raw_score": 1.0,
+        "confidence": 1.0,
+        "eliminated": false,
+        "elimination_reason": "",
+        "criterion_contributions": [
+          {
+            "criterion_name": "x",
+            "raw_value": 1.0,
+            "normalized_value": 1.0,
+            "weighted_score": 1.0,
+            "contribution_pct": 100.0,
+            "evidence_quality": 1.0,
+            "missing": false
+          }
+        ],
+        "constraint_reports": [],
+        "counterfactuals": []
+      },
+      {
+        "option_name": "A",
+        "rank": 2,
+        "score": 0.0,
+        "raw_score": 0.0,
+        "confidence": 1.0,
+        "eliminated": false,
+        "elimination_reason": "",
+        "criterion_contributions": [
+          {
+            "criterion_name": "x",
+            "raw_value": 0.0,
+            "normalized_value": 0.0,
+            "weighted_score": 0.0,
+            "contribution_pct": 0.0,
+            "evidence_quality": 1.0,
+            "missing": false
+          }
+        ],
+        "constraint_reports": [],
+        "counterfactuals": []
+      }
+    ],
+    "overall_confidence": 1.0,
+    "policy_applied": "balanced",
+    "policy_parameters": {
+      "name": "balanced",
+      "strategy": "balanced",
+      "uncertainty_penalty_factor": 0.2,
+      "missingness_penalty_factor": 0.3,
+      "variance_penalty_factor": 0.0,
+      "exploration_bonus_factor": 0.0,
+      "constraint_priority_mode": "eliminate",
+      "soft_constraint_penalty": 0.15,
+      "topsis_enabled": false,
+      "fixed_ideals": false,
+      "use_cell_confidence": false,
+      "sensitivity_perturbation_pct": 10.0
+    },
+    "sensitivity": {
+      "overall_stability": 1.0,
+      "unstable_pairs": [],
+      "weight_sensitivity": {
+        "x": 0.0
+      }
+    },
+    "warnings": [],
+    "context": "",
+    "data_quality": {
+      "mean_confidence": 1.0,
+      "low_confidence_features": [],
+      "missing_features": [],
+      "confidence_impact": 0.0
+    }
+  },
+  "report": {
+    "status": "review_required",
+    "best_option": null,
+    "policy_version": "1",
+    "reasons": [
+      "Policy requires a named reviewer"
+    ],
+    "metrics": {
+      "evidence_quality": 1.0,
+      "coverage": 1.0,
+      "agreement": 1.0,
+      "local_stability": 1.0,
+      "first_place_share": null,
+      "margin": 1.0,
+      "hard_constraints_passed": true,
+      "fuzzy_readiness": 1.0
+    },
+    "checks": [
+      {
+        "option": "A",
+        "criterion": "x",
+        "critical": false,
+        "status": "supported",
+        "sources": [
+          [
+            "panel",
+            "1"
+          ]
+        ],
+        "supporting_origins": 1,
+        "required_origins": 1,
+        "quality": 1.0,
+        "agreement": 1.0
+      },
+      {
+        "option": "B",
+        "criterion": "x",
+        "critical": false,
+        "status": "supported",
+        "sources": [
+          [
+            "panel",
+            "1"
+          ]
+        ],
+        "supporting_origins": 1,
+        "required_origins": 1,
+        "quality": 1.0,
+        "agreement": 1.0
+      }
+    ],
+    "priorities": []
+  },
+  "review": null,
+  "digest": "94bb4cda8ece21ab846bba065c1ff90514815b7b9a2695837f4f21a7f49f57d5"
+}

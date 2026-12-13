@@ -5,6 +5,7 @@ from .decision_output import (
     DecisionOutput,
     OptionResult,
     SensitivityReport,
+    WinnerChange,
 )
 from .decision_request import (
     Constraint,
@@ -34,4 +35,5 @@ __all__ = [
     "ConstraintReport",
     "CounterfactualItem",
     "SensitivityReport",
+    "WinnerChange",
 ]

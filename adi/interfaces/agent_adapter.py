@@ -16,7 +16,8 @@ OPENAI_TOOL_SCHEMA: dict[str, Any] = {
             "Run a structured multi-criteria decision analysis. "
             "Given a list of options with numeric criterion values, weights, constraints, "
             "and a policy strategy, returns a ranked list with scores, confidence, "
-            "and full explanation. Use this instead of reasoning about tradeoffs yourself."
+            "and explanation. Use only supplied evidence and preferences. If best_option is null, "
+            "report a tie or no eligible option. Sampling shares measure sensitivity, not correctness."
         ),
         "parameters": {
             "type": "object",
@@ -37,14 +38,23 @@ OPENAI_TOOL_SCHEMA: dict[str, Any] = {
                                     "required": ["criterion_name", "value"],
                                     "properties": {
                                         "criterion_name": {"type": "string"},
-                                        "value": {"type": "number"},
+                                        "value": {"type": ["number", "null"]},
+                                        "confidence": {
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 1,
+                                        },
                                         "evidence": {
                                             "type": "array",
                                             "items": {
                                                 "type": "object",
                                                 "properties": {
                                                     "source": {"type": "string"},
-                                                    "quality": {"type": "number", "minimum": 0, "maximum": 1},
+                                                    "quality": {
+                                                        "type": "number",
+                                                        "minimum": 0,
+                                                        "maximum": 1,
+                                                    },
                                                 },
                                             },
                                         },
@@ -62,7 +72,13 @@ OPENAI_TOOL_SCHEMA: dict[str, Any] = {
                         "required": ["name", "weight"],
                         "properties": {
                             "name": {"type": "string"},
-                            "weight": {"type": "number", "minimum": 0, "maximum": 1},
+                            "weight": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+                            "bounds": {
+                                "type": "array",
+                                "items": {"type": "number"},
+                                "minItems": 2,
+                                "maxItems": 2,
+                            },
                             "direction": {
                                 "type": "string",
                                 "enum": ["benefit", "cost"],
@@ -70,6 +86,23 @@ OPENAI_TOOL_SCHEMA: dict[str, Any] = {
                             },
                             "description": {"type": "string"},
                         },
+                    },
+                },
+                "weight_sampling": {
+                    "type": "object",
+                    "description": "Optional experiment around stated weights",
+                    "properties": {
+                        "samples": {"type": "integer", "minimum": 1, "maximum": 10000},
+                        "seed": {"type": "integer", "minimum": 0},
+                        "concentration": {"type": "number", "minimum": 1, "maximum": 1000000},
+                    },
+                },
+                "policy_overrides": {
+                    "type": "object",
+                    "properties": {
+                        "topsis_enabled": {"type": "boolean"},
+                        "fixed_ideals": {"type": "boolean"},
+                        "use_cell_confidence": {"type": "boolean"},
                     },
                 },
                 "policy_name": {
@@ -127,7 +160,7 @@ def call_adi_tool(tool_input: dict[str, Any]) -> dict[str, Any]:
 
     request = DecisionRequest.model_validate(tool_input)
     output = decide(request)
-    return output.model_dump()
+    return output.model_dump(mode="json")
 
 
 def get_openai_tools() -> list[dict[str, Any]]:

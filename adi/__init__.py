@@ -15,8 +15,9 @@ from adi.schemas.decision_output import (
     ProfileUpdate,
     ScenarioComparison,
     ScenarioResult,
+    WeightRobustness,
 )
-from adi.schemas.decision_request import DecisionRequest, WeightProfile
+from adi.schemas.decision_request import DecisionRequest, WeightProfile, WeightSampling
 
 __all__ = [
     "__version__",
@@ -27,6 +28,8 @@ __all__ = [
     "DecisionRequest",
     "DecisionOutput",
     "WeightProfile",
+    "WeightSampling",
+    "WeightRobustness",
     "FeedbackInput",
     "ProfileUpdate",
     "ScenarioResult",

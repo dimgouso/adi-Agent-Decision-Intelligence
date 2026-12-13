@@ -1,0 +1,23 @@
+{
+  "context": "Illustrative supplier selection with fixed procurement scales",
+  "criteria": [
+    {"name": "quality", "weight": 0.55, "bounds": [60, 100]},
+    {"name": "cost", "weight": 0.45, "direction": "cost", "bounds": [80, 120]}
+  ],
+  "options": [
+    {"name": "Atlas", "values": [
+      {"criterion_name": "quality", "value": 96, "confidence": 0.9},
+      {"criterion_name": "cost", "value": 108, "confidence": 1.0}
+    ]},
+    {"name": "Beacon", "values": [
+      {"criterion_name": "quality", "value": 76, "confidence": 0.9},
+      {"criterion_name": "cost", "value": 88, "confidence": 1.0}
+    ]},
+    {"name": "Cedar", "values": [
+      {"criterion_name": "quality", "value": 99, "confidence": 1.0},
+      {"criterion_name": "cost", "value": 140, "confidence": 1.0}
+    ]}
+  ],
+  "constraints": [{"constraint_type": "max_value", "criterion_name": "cost", "threshold": 120}],
+  "weight_sampling": {"samples": 5000, "concentration": 20, "seed": 42}
+}

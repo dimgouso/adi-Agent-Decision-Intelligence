@@ -8,10 +8,13 @@ Computes per-option confidence scores based on:
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
 from adi.core.policy import Policy
-from adi.schemas.decision_request import Criterion, Option
+from adi.schemas.decision_output import SensitivityReport, WeightRobustness, WinnerChange
+from adi.schemas.decision_request import Criterion, Option, WeightSampling
 
 
 def compute_evidence_quality(
@@ -75,10 +78,12 @@ def compute_all_confidences(
     Compute confidence scores for all options.
     Returns (n_options,) array of confidence values.
     """
-    return np.array([
-        compute_option_confidence(option, criteria, normalized_weights, policy)
-        for option in options
-    ])
+    return np.array(
+        [
+            compute_option_confidence(option, criteria, normalized_weights, policy)
+            for option in options
+        ]
+    )
 
 
 def apply_confidence_adjustment(
@@ -94,75 +99,129 @@ def apply_confidence_adjustment(
     return scores * np.clip(penalties, 0.0, 1.0)
 
 
+ScoreFunction = Callable[[np.ndarray], np.ndarray]
+
+
+def rank_keys(scores: np.ndarray) -> np.ndarray:
+    """Ignore insignificant float noise consistently across ranking and replay."""
+    return np.round(scores, decimals=12)
+
+
 def robustness_check(
     matrix: np.ndarray,
     weights: np.ndarray,
     option_names: list[str],
     perturbation_pct: float = 10.0,
+    *,
+    score_fn: ScoreFunction | None = None,
 ) -> tuple[float, list[tuple[str, str]], dict[str, float]]:
-    """
-    Sensitivity analysis: how stable is the ranking under ±perturbation_pct weight shifts?
-
-    For each criterion, perturb its weight up and down, renormalize all weights,
-    recompute scores, and check if any pairwise rankings change.
-
-    Returns:
-        stability_score: fraction of perturbations that preserve the ranking [0, 1]
-        unstable_pairs: list of (option_a, option_b) pairs whose ranking flips
-        weight_sensitivity: {criterion_name: fraction of perturbations causing rank change}
-    """
+    """Count changes in the weak order separately for each direction of each weight."""
     from adi.core.mcda import weighted_sum_score
 
-    n_crit = len(weights)
-    criterion_indices = list(range(n_crit))
-    delta = perturbation_pct / 100.0
+    criteria = [str(i) for i in range(len(weights))]
+    if len(option_names) < 2:
+        # Preserve the tuple API's per-weight zeroes for an empty set of pairs.
+        return 1.0, [], dict.fromkeys(criteria, 0.0)
+    report = local_sensitivity(
+        weights,
+        criteria,
+        option_names,
+        perturbation_pct,
+        score_fn or (lambda w: weighted_sum_score(matrix, w)),
+    )
+    return report.overall_stability, report.unstable_pairs, report.weight_sensitivity
 
-    baseline_scores = weighted_sum_score(matrix, weights)
-    baseline_ranks = _ranks_from_scores(baseline_scores)
 
-    unstable_pairs_set: set[tuple[str, str]] = set()
-    sensitivity_per_crit: dict[int, int] = {i: 0 for i in criterion_indices}
-    total_perturbations = n_crit * 2  # up and down per criterion
-
-    for i in criterion_indices:
-        for sign in [+1, -1]:
-            perturbed = weights.copy()
-            perturbed[i] = max(0.001, perturbed[i] * (1 + sign * delta))
-            perturbed = perturbed / perturbed.sum()
-
-            p_scores = weighted_sum_score(matrix, perturbed)
-            p_ranks = _ranks_from_scores(p_scores)
-
-            if not np.array_equal(baseline_ranks, p_ranks):
-                sensitivity_per_crit[i] += 1
-                # find which pairs flipped
-                n = len(option_names)
-                for a in range(n):
-                    for b in range(a + 1, n):
-                        if (baseline_ranks[a] < baseline_ranks[b]) != (p_ranks[a] < p_ranks[b]):
-                            pair = (option_names[a], option_names[b])
-                            unstable_pairs_set.add(pair)
-
-    stable_perturbations = sum(
-        1 for count in sensitivity_per_crit.values() if count == 0
-    ) * 2  # both up+down were stable
-    stability_score = float(stable_perturbations) / total_perturbations if total_perturbations > 0 else 1.0
-
-    weight_sensitivity = {
-        str(i): float(sensitivity_per_crit[i]) / 2.0
-        for i in criterion_indices
-    }
-
-    return (
-        stability_score,
-        list(unstable_pairs_set),
-        weight_sensitivity,
+def local_sensitivity(
+    weights: np.ndarray,
+    criteria: list[str],
+    option_names: list[str],
+    perturbation_pct: float,
+    score: ScoreFunction,
+) -> SensitivityReport:
+    """Test the whole order and unique winner in the same scoring passes."""
+    if len(option_names) < 2:
+        return SensitivityReport(
+            overall_stability=float(len(option_names)),
+            winner_stability=1.0 if option_names else None,
+        )
+    baseline = rank_keys(score(weights))
+    first = np.flatnonzero(baseline == baseline.max())
+    winner = first[0] if len(first) == 1 else None
+    winner_changes = []
+    checks = 0
+    left, right = np.triu_indices(len(option_names), 1)
+    original = np.sign(baseline[left] - baseline[right])
+    unstable = np.zeros_like(original, dtype=bool)
+    sensitivity = {}
+    for i in range(len(weights)):
+        changed = 0
+        for sign in (1, -1):
+            perturbed = weights.astype(float, copy=True)
+            perturbed[i] *= 1 + sign * perturbation_pct / 100
+            scores = rank_keys(score(perturbed / perturbed.sum()))
+            flips = np.sign(scores[left] - scores[right]) != original
+            unstable |= flips
+            changed += int(flips.any())
+            # A zero-weight criterion cannot be activated by a relative perturbation.
+            if winner is not None and weights[i] > 0:
+                checks += 1
+                leaders = np.flatnonzero(scores == scores.max())
+                if len(leaders) != 1 or leaders[0] != winner:
+                    winner_changes.append(
+                        WinnerChange(
+                            criterion_name=criteria[i],
+                            direction="increase" if sign > 0 else "decrease",
+                            leaders=[option_names[j] for j in leaders],
+                        )
+                    )
+        sensitivity[criteria[i]] = changed / 2
+    pairs = [(option_names[a], option_names[b]) for a, b in zip(left[unstable], right[unstable])]
+    return SensitivityReport(
+        overall_stability=1 - sum(sensitivity.values()) / len(weights),
+        unstable_pairs=pairs,
+        weight_sensitivity=sensitivity,
+        winner_checks=checks,
+        winner_changes=winner_changes,
+        winner_stability=(checks - len(winner_changes)) / checks if checks else None,
     )
 
 
-def _ranks_from_scores(scores: np.ndarray) -> np.ndarray:
-    """Convert scores to rank array (0-indexed). Higher score = lower rank number."""
-    order = np.argsort(-scores)  # descending
-    ranks = np.empty_like(order)
-    ranks[order] = np.arange(len(scores))
-    return ranks
+def sample_weights(
+    settings: WeightSampling,
+    weights: np.ndarray,
+    criteria: list[str],
+    names: list[str],
+    score: ScoreFunction,
+) -> WeightRobustness:
+    """Estimate first-place shares and mean ranks, splitting ties symmetrically."""
+    rng = np.random.default_rng(settings.seed)
+    positive = weights > 0
+    alpha = weights[positive] * settings.concentration
+    draw = np.zeros_like(weights)
+    first = np.zeros(len(names))
+    ranks = np.zeros(len(names))
+    ties = 0
+    examples = {}
+    for _ in range(settings.samples):
+        draw[positive] = rng.dirichlet(alpha)
+        scores = rank_keys(score(draw))
+        # Equal scores occupy a block of ranks. Each gets the block's mean rank.
+        _, group, counts = np.unique(-scores, return_inverse=True, return_counts=True)
+        ranks += (np.cumsum(counts) - (counts - 1) / 2)[group]
+        first += (group == 0) / counts[0]
+        if counts[0] > 1:
+            ties += 1
+        else:
+            winner = names[int(np.argmax(scores))]
+            if winner not in examples:
+                examples[winner] = dict(zip(criteria, draw.tolist()))
+    return WeightRobustness(
+        samples=settings.samples,
+        seed=settings.seed,
+        concentration=settings.concentration,
+        first_place_share=dict(zip(names, first / settings.samples)),
+        mean_rank=dict(zip(names, ranks / settings.samples)),
+        tied_first_share=ties / settings.samples,
+        example_winning_weights=examples,
+    )

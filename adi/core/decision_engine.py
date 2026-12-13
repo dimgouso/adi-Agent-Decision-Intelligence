@@ -1,11 +1,4 @@
-"""ADI Decision Engine — the core orchestrator.
-
-Pipeline: validate → load policy → normalize → score → uncertainty →
-          apply constraints → explain → build output
-
-This is the single entry point: decide(request) -> DecisionOutput.
-It is pure Python — no LLM, no I/O side effects.
-"""
+"""ADI decision pipeline. Learned profiles are loaded once before analysis."""
 
 from __future__ import annotations
 
@@ -19,23 +12,21 @@ import numpy as np
 from adi.core.explain import (
     compute_counterfactuals,
     compute_criterion_contributions,
-    evaluate_constraints,
 )
-from adi.core.fuzzy import build_normalized_matrix
-from adi.core.mcda import build_confidence_matrix, score_options
+from adi.core.mcda import build_confidence_matrix
 from adi.core.policy import PolicyRegistry, resolve_policy
+from adi.core.scoring import PreparedDecision
 from adi.core.uncertainty import (
-    apply_confidence_adjustment,
-    compute_all_confidences,
-    robustness_check,
+    local_sensitivity,
+    rank_keys,
+    sample_weights,
 )
 from adi.schemas.decision_output import (
     DataQualityReport,
     DecisionOutput,
     OptionResult,
-    SensitivityReport,
 )
-from adi.schemas.decision_request import DecisionRequest, WeightProfile
+from adi.schemas.decision_request import DecisionRequest, Option, WeightProfile
 
 
 def _effective_weights(request: DecisionRequest, criteria: list) -> np.ndarray:
@@ -46,18 +37,10 @@ def _effective_weights(request: DecisionRequest, criteria: list) -> np.ndarray:
         for i, c in enumerate(criteria):
             if c.name in prefs.weights:
                 base[i] = prefs.weights[c.name]
-        total = base.sum()
-        if total > 0:
-            base = base / total
-        else:
-            base = np.ones(len(criteria)) / len(criteria)
-    else:
-        total = base.sum()
-        if total == 0:
-            base = np.ones(len(criteria)) / len(criteria)
-        else:
-            base = base / total
-    return base
+    total = base.sum()
+    if not np.isfinite(total) or total <= 0:
+        raise ValueError("Effective weights must have a finite positive sum")
+    return base / total
 
 
 def decide(
@@ -79,6 +62,7 @@ def decide(
     # 0. Load learned profile if profile_id set
     if getattr(request, "profile_id", None):
         from adi.core.learning import LearningEngine
+
         _engine = LearningEngine()
         loaded = _engine.load_profile(request.profile_id)
         if loaded and getattr(loaded, "weights", None):
@@ -100,154 +84,84 @@ def decide(
     criteria = request.criteria
     options = request.options
 
-    # 2. Build normalized decision matrix
-    matrix, option_names, criterion_names, normalized_map = build_normalized_matrix(
-        criteria, options
-    )
-
-    # 3. Compute weights (optionally merge profile preferences)
+    prepared = PreparedDecision(request, policy)
+    warnings.extend(prepared.warnings)
     weights = _effective_weights(request, criteria)
+    raw, confidences, scores = prepared.evaluate(weights)
+    keys = rank_keys(scores)
+    order = np.argsort(-keys, kind="stable")
+    leaders = [prepared.names[i] for i in order if keys[i] == keys[order[0]]] if len(order) else []
+    best_option = leaders[0] if len(leaders) == 1 else None
+    if not leaders:
+        warnings.append("All options were eliminated by constraints.")
+    elif len(leaders) > 1:
+        warnings.append("Top scores tie. Resolve preferences before selecting an option.")
 
-    # 4. Build confidence matrix for optional per-cell scoring
-    confidence_matrix = build_confidence_matrix(options, criteria)
+    def replay_rank(candidate: Option) -> int | None:
+        population = [candidate if o.name == candidate.name else o for o in options]
+        replay = PreparedDecision(request.model_copy(update={"options": population}), policy)
+        if candidate.name not in replay.names:
+            return None
+        values = rank_keys(replay.scores(weights))
+        target = values[replay.names.index(candidate.name)]
+        return 1 + int(np.count_nonzero(values > target))
 
-    # 5. Score options (raw + policy-adjusted; may use confidence in formula)
-    raw_scores, adjusted_scores = score_options(
-        matrix, weights, policy, confidence_matrix=confidence_matrix
-    )
-
-    # 6. Compute confidence per option
-    confidences = compute_all_confidences(options, criteria, weights, policy)
-
-    # 7. Apply confidence adjustment (skip when already in formula)
-    uncertainty_factor = (
-        0.0 if getattr(policy, "use_cell_confidence", False) else policy.uncertainty_penalty_factor
-    )
-    final_scores = apply_confidence_adjustment(
-        adjusted_scores, confidences, uncertainty_factor
-    )
-
-    # 8. Evaluate constraints → eliminate violators, apply soft penalties
-    elimination_map: dict[str, tuple[bool, str]] = {}
-    constraint_reports_map: dict[str, list] = {}
-    for option in options:
-        eliminated, c_reports = evaluate_constraints(
-            option, request.constraints, policy.constraint_priority_mode
-        )
-        elimination_map[option.name] = (eliminated, _first_elimination_reason(c_reports))
-        constraint_reports_map[option.name] = c_reports
-
-    # Apply soft constraint penalties to non-eliminated options
-    for i, option in enumerate(options):
-        eliminated, _ = elimination_map[option.name]
-        if not eliminated:
-            violated_soft = sum(
-                1 for r in constraint_reports_map[option.name]
-                if not r.satisfied and not r.hard
-            )
-            if violated_soft > 0:
-                penalty = (1.0 - policy.soft_constraint_penalty) ** violated_soft
-                final_scores[i] *= penalty
-                warnings.append(
-                    f"Option '{option.name}' has {violated_soft} soft constraint violation(s); "
-                    f"score penalized by factor {penalty:.3f}"
-                )
-
-    # 9. Build per-option results
-    active_scores = final_scores.copy()
-    for i, option in enumerate(options):
-        if elimination_map[option.name][0]:
-            active_scores[i] = -1.0  # push to bottom
-
-    sort_order = np.argsort(-active_scores)  # descending
-
-    option_results: list[OptionResult] = []
-    for rank_idx, opt_idx in enumerate(sort_order):
-        option = options[opt_idx]
-        opt_name = option.name
-        eliminated, elim_reason = elimination_map[opt_name]
-
+    option_results = []
+    for i in order:
+        option = prepared.options[i]
+        rank = 1 + int(np.count_nonzero(keys > keys[i]))
         contributions = compute_criterion_contributions(
-            option=option,
-            criteria=criteria,
-            normalized_weights=weights,
-            normalized_values=normalized_map[opt_name],
-            final_score=float(final_scores[opt_idx]),
+            option,
+            criteria,
+            weights,
+            prepared.normalized[option.name],
+            float(scores[i]),
+            use_cell_confidence=policy.use_cell_confidence,
+            topsis_enabled=policy.topsis_enabled,
         )
-
-        rank = rank_idx + 1
-        counterfactuals = []
-        if not eliminated:
-            counterfactuals = compute_counterfactuals(
-                option=option,
-                criteria=criteria,
-                normalized_weights=weights,
-                all_option_names=option_names,
-                all_scores=final_scores,
-                current_rank=rank,
-                normalized_values=normalized_map[opt_name],
-                all_options=options,
-            )
-
         option_results.append(
             OptionResult(
-                option_name=opt_name,
+                option_name=option.name,
                 rank=rank,
-                score=float(final_scores[opt_idx]),
-                raw_score=float(raw_scores[opt_idx]),
-                confidence=float(confidences[opt_idx]),
-                eliminated=eliminated,
-                elimination_reason=elim_reason,
+                score=float(scores[i]),
+                raw_score=float(raw[i]),
+                confidence=float(confidences[i]),
                 criterion_contributions=contributions,
-                constraint_reports=constraint_reports_map[opt_name],
-                counterfactuals=counterfactuals,
+                constraint_reports=prepared.reports[option.name],
+                counterfactuals=compute_counterfactuals(option, rank, replay_rank)
+                if len(order) > 1
+                else [],
+            )
+        )
+    for option in prepared.excluded:
+        reports = prepared.reports[option.name]
+        option_results.append(
+            OptionResult(
+                option_name=option.name,
+                rank=len(option_results) + 1,
+                score=0,
+                raw_score=0,
+                confidence=0,
+                eliminated=True,
+                elimination_reason=_first_elimination_reason(reports),
+                constraint_reports=reports,
             )
         )
 
-    # 10. Sensitivity analysis (on non-eliminated options)
-    active_matrix = np.array([
-        matrix[i] for i, opt in enumerate(options)
-        if not elimination_map[opt.name][0]
-    ])
-    active_names = [
-        opt.name for opt in options if not elimination_map[opt.name][0]
-    ]
-
-    if len(active_names) >= 2:
-        stability, unstable_pairs, weight_sensitivity = robustness_check(
-            active_matrix, weights, active_names, policy.sensitivity_perturbation_pct
-        )
-        # Map criterion indices back to names
-        named_sensitivity = {
-            criterion_names[int(k)]: v
-            for k, v in weight_sensitivity.items()
-            if int(k) < len(criterion_names)
-        }
-    else:
-        stability = 1.0
-        unstable_pairs = []
-        named_sensitivity = {}
-        if len(active_names) < 2:
-            warnings.append("Fewer than 2 non-eliminated options; sensitivity analysis skipped.")
-
-    sensitivity = SensitivityReport(
-        overall_stability=stability,
-        unstable_pairs=unstable_pairs,
-        weight_sensitivity=named_sensitivity,
+    if len(order) < 2:
+        warnings.append("Fewer than 2 eligible options. Local sensitivity skipped.")
+    sensitivity = local_sensitivity(
+        weights, prepared.keys, prepared.names, policy.sensitivity_perturbation_pct, prepared.scores
     )
-
-    # 11. Determine best option
-    non_eliminated = [r for r in option_results if not r.eliminated]
-    if not non_eliminated:
-        warnings.append("All options were eliminated by constraints.")
-        best_option = option_results[0].option_name if option_results else "NONE"
-    else:
-        best_option = non_eliminated[0].option_name
-
-    overall_confidence = float(np.mean([
-        r.confidence for r in non_eliminated
-    ])) if non_eliminated else 0.0
-
+    sampled = None
+    if request.weight_sampling and len(order):
+        sampled = sample_weights(
+            request.weight_sampling, weights, prepared.keys, prepared.names, prepared.scores
+        )
+    overall_confidence = float(np.mean(confidences)) if len(order) else 0.0
+    confidence_matrix = (
+        build_confidence_matrix(options, criteria) if prepared.excluded else prepared.confidence
+    )
     # Data quality report from confidence matrix
     n_crit = len(criteria)
     n_opt = len(options)
@@ -273,6 +187,10 @@ def decide(
 
     return DecisionOutput(
         best_option=best_option,
+        status="infeasible" if not leaders else "tie" if len(leaders) > 1 else "ranked",
+        leaders=leaders,
+        effective_weights=dict(zip(prepared.keys, weights.tolist())),
+        weight_robustness=sampled,
         ranking=option_results,
         overall_confidence=overall_confidence,
         policy_applied=policy.name,
@@ -298,6 +216,7 @@ def what_if(
 ) -> DecisionOutput:
     """Run a what-if analysis with modified inputs (dot-notation paths)."""
     from adi.core.scenarios import what_if as _what_if
+
     return _what_if(request, changes, lambda r: decide(r, registry))
 
 
@@ -308,6 +227,7 @@ def compare(
 ) -> "ScenarioComparison":
     """Compare multiple what-if scenarios; returns ScenarioComparison."""
     from adi.core.scenarios import compare_scenarios
+
     return compare_scenarios(request, scenarios, lambda r: decide(r, registry))
 
 
@@ -320,10 +240,17 @@ def feedback(
     """Process feedback and update the learning profile. Returns ProfileUpdate."""
     from adi.core.learning import LearningEngine
     from adi.schemas.decision_output import ProfileUpdate  # needed at runtime for construction
+
+    if decision.best_option is None:
+        raise ValueError("Feedback requires a unique eligible winner")
+    if feedback_input.action == "override" and feedback_input.chosen_option not in {
+        r.option_name for r in decision.top_n
+    }:
+        raise ValueError("Override requires an eligible option")
     engine = LearningEngine()
     update = engine.process_feedback(feedback_input, decision, request)
     profile_id = request.profile_id or "default"
-    engine.update_profile(profile_id, update)
+    engine.update_profile(profile_id, update, initial_weights=decision.effective_weights)
     raw = engine._load_raw_profile(profile_id)
     return ProfileUpdate(
         profile_id=profile_id,

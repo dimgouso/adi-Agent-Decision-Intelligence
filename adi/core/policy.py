@@ -25,9 +25,9 @@ class PolicyStrategy(str, Enum):
 class ConstraintPriorityMode(str, Enum):
     """How hard constraints interact with scoring."""
 
-    ELIMINATE = "eliminate"    # violators are removed from ranking entirely
-    PENALIZE = "penalize"      # violators receive a score penalty but remain
-    WARN = "warn"              # violations are noted but do not affect score
+    ELIMINATE = "eliminate"  # violators are removed from ranking entirely
+    PENALIZE = "penalize"  # violators receive a score penalty but remain
+    WARN = "warn"  # violations are noted but do not affect score
 
 
 class Policy(BaseModel):
@@ -85,6 +85,10 @@ class Policy(BaseModel):
         default=False,
         description="Use TOPSIS distance-based scoring instead of weighted sum.",
     )
+    fixed_ideals: bool = Field(
+        default=False,
+        description="Use normalized 0 and 1 as TOPSIS references. Requires fixed scales.",
+    )
     use_cell_confidence: bool = Field(
         default=False,
         description=(
@@ -135,7 +139,7 @@ class Policy(BaseModel):
             missingness_penalty_factor=0.1,
             variance_penalty_factor=0.0,
             exploration_bonus_factor=0.2,
-            constraint_priority_mode=ConstraintPriorityMode.PENALIZE,
+            constraint_priority_mode=ConstraintPriorityMode.ELIMINATE,
         )
 
 
@@ -178,13 +182,13 @@ class PolicyRegistry:
 
         policy = self._policies.get(name)
         if policy is None:
-            raise ValueError(
-                f"Unknown policy '{name}'. "
-                f"Available: {list(self._policies.keys())}"
-            )
+            raise ValueError(f"Unknown policy '{name}'. Available: {list(self._policies.keys())}")
 
         if overrides:
             data = policy.model_dump()
+            unknown = set(overrides) - data.keys()
+            if unknown:
+                raise ValueError(f"Unknown policy overrides: {sorted(unknown)}")
             data.update(overrides)
             policy = Policy.model_validate(data)
 

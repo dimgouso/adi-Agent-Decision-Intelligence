@@ -1,0 +1,724 @@
+{
+  "python": "3.13.3",
+  "numpy": "2.2.6",
+  "scipy": "1.17.0",
+  "problems": 405,
+  "alternatives_including_repeats": 10142,
+  "max_error": {
+    "pymcdm_WSM": 2.220446049250313e-16,
+    "pymcdm_TOP": 2.220446049250313e-16,
+    "pyDecision_SAW": 2.220446049250313e-16,
+    "pyDecision_vector_TOP": 3.3306690738754696e-16
+  },
+  "held_out_n": 393,
+  "by_ballot": {
+    "ADI_WSM": {
+      "top1": 0.178117048346056,
+      "top3": 0.40033927056827817,
+      "tau": 0.4325880881529486
+    },
+    "ADI_TOPSIS": {
+      "top1": 0.17302798982188294,
+      "top3": 0.3859202714164546,
+      "tau": 0.42550560100188217
+    },
+    "vector_TOPSIS": {
+      "top1": 0.1806615776081425,
+      "top3": 0.3876166242578456,
+      "tau": 0.43297250684948846
+    },
+    "public_only": {
+      "top1": 0.3053435114503817,
+      "top3": 0.4843087362171331,
+      "tau": 0.5092678523062769
+    },
+    "jury_only": {
+      "top1": 0.07124681933842239,
+      "top3": 0.2500706813683913,
+      "tau": 0.24401697844400724
+    },
+    "raw_sum": {
+      "top1": 0.183206106870229,
+      "top3": 0.41391009329940626,
+      "tau": 0.443911253845874
+    }
+  },
+  "by_final": {
+    "ADI_WSM": {
+      "top1": 0.17551814197872054,
+      "top3": 0.4007192120408229,
+      "tau": 0.43335541508644243
+    },
+    "ADI_TOPSIS": {
+      "top1": 0.17002363648421503,
+      "top3": 0.3848458670565874,
+      "tau": 0.4260863167369223
+    },
+    "vector_TOPSIS": {
+      "top1": 0.17771594417652273,
+      "top3": 0.38735342688122043,
+      "tau": 0.4337514557100694
+    },
+    "public_only": {
+      "top1": 0.3070021051700008,
+      "top3": 0.48510526603408055,
+      "tau": 0.5103707576301472
+    },
+    "jury_only": {
+      "top1": 0.0716344010856206,
+      "top3": 0.25006809844444555,
+      "tau": 0.24546871377720883
+    },
+    "raw_sum": {
+      "top1": 0.18028004674062528,
+      "top3": 0.41413723159185445,
+      "tau": 0.4446881626031627
+    }
+  },
+  "paired_by_final": {
+    "seed": 20261213,
+    "draws": 10000,
+    "baseline": "public_only",
+    "ADI_WSM": {
+      "top1": {
+        "mean_difference": -0.13148396319128025,
+        "wins": 0,
+        "ties": 4,
+        "percentiles_2.5_97.5": [
+          -0.23202009702009704,
+          -0.04576967747699455
+        ]
+      },
+      "top3": {
+        "mean_difference": -0.08438605399325762,
+        "wins": 0,
+        "ties": 0,
+        "percentiles_2.5_97.5": [
+          -0.11236560736560733,
+          -0.05561212831419864
+        ]
+      },
+      "tau": {
+        "mean_difference": -0.07701534254370472,
+        "wins": 0,
+        "ties": 0,
+        "percentiles_2.5_97.5": [
+          -0.09333476307763443,
+          -0.06279729320834329
+        ]
+      }
+    },
+    "ADI_TOPSIS": {
+      "top1": {
+        "mean_difference": -0.13697846868578575,
+        "wins": 0,
+        "ties": 4,
+        "percentiles_2.5_97.5": [
+          -0.23586778416046708,
+          -0.051480051480051484
+        ]
+      },
+      "top3": {
+        "mean_difference": -0.10025939897749311,
+        "wins": 0,
+        "ties": 0,
+        "percentiles_2.5_97.5": [
+          -0.15314998555710405,
+          -0.05992093172907127
+        ]
+      },
+      "tau": {
+        "mean_difference": -0.08428444089322484,
+        "wins": 0,
+        "ties": 0,
+        "percentiles_2.5_97.5": [
+          -0.10059441452403017,
+          -0.06989176506213653
+        ]
+      }
+    }
+  },
+  "aggregate_leader_matches": {
+    "ADI_WSM": 10.0,
+    "ADI_TOPSIS": 10.0,
+    "vector_TOPSIS": 10.0
+  },
+  "archives": [
+    {
+      "year": 2024,
+      "compared": 1825,
+      "disagreements": 0,
+      "clean_status": "recommended",
+      "clean_reference": "CH",
+      "clean_coverage": 1.0,
+      "clean_reasons": [],
+      "clean_margin": 0.04999301314351001,
+      "clean_local_stability": 1.0,
+      "clean_winner_stable": true,
+      "stress": {
+        "missing": {
+          "trials": 50,
+          "request_evidence": 50,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "zero": {
+          "trials": 49,
+          "request_evidence": 49,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "shared_zero": {
+          "trials": 49,
+          "recommended": 29,
+          "changed_core_winner": 2,
+          "wrong_release": 0,
+          "review_required": 20
+        },
+        "shared_swap": {
+          "trials": 1,
+          "recommended": 1,
+          "changed_core_winner": 1,
+          "wrong_release": 1
+        }
+      },
+      "winner_scope": {
+        "clean_status": "recommended",
+        "clean_reasons": [],
+        "clean_winner_stability": 1.0,
+        "stress": {
+          "missing": {
+            "trials": 50,
+            "request_evidence": 50,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "zero": {
+            "trials": 49,
+            "request_evidence": 49,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_zero": {
+            "trials": 49,
+            "recommended": 49,
+            "changed_core_winner": 2,
+            "wrong_release": 2
+          },
+          "shared_swap": {
+            "trials": 1,
+            "recommended": 1,
+            "changed_core_winner": 1,
+            "wrong_release": 1
+          }
+        }
+      },
+      "expected_totals": {
+        "jury": 2146,
+        "public": 2204
+      },
+      "winner_with_totals": {
+        "clean_status": "recommended",
+        "clean_reasons": [],
+        "clean_winner_stability": 1.0,
+        "stress": {
+          "missing": {
+            "trials": 50,
+            "request_evidence": 50,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "zero": {
+            "trials": 49,
+            "request_evidence": 49,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_zero": {
+            "trials": 49,
+            "request_evidence": 49,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_swap": {
+            "trials": 1,
+            "recommended": 1,
+            "changed_core_winner": 1,
+            "wrong_release": 1
+          }
+        }
+      },
+      "lineage": {
+        "labels_only": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 1
+          }
+        },
+        "linked_copies": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          }
+        },
+        "unknown_copy": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          }
+        },
+        "incorrect_metadata": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 1
+          }
+        },
+        "with_auditor": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 4,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          }
+        },
+        "same_claim": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          }
+        }
+      }
+    },
+    {
+      "year": 2025,
+      "compared": 1898,
+      "disagreements": 0,
+      "clean_status": "review_required",
+      "clean_reference": "AT",
+      "clean_coverage": 1.0,
+      "clean_reasons": [
+        "Local ranking sensitivity"
+      ],
+      "clean_margin": 0.17539738469971033,
+      "clean_local_stability": 0.0,
+      "clean_winner_stable": true,
+      "stress": {
+        "missing": {
+          "trials": 52,
+          "request_evidence": 52,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "zero": {
+          "trials": 49,
+          "request_evidence": 49,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "shared_zero": {
+          "trials": 49,
+          "review_required": 49,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "shared_swap": {
+          "trials": 1,
+          "review_required": 1,
+          "changed_core_winner": 1,
+          "wrong_release": 0
+        }
+      },
+      "winner_scope": {
+        "clean_status": "recommended",
+        "clean_reasons": [],
+        "clean_winner_stability": 1.0,
+        "stress": {
+          "missing": {
+            "trials": 52,
+            "request_evidence": 52,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "zero": {
+            "trials": 49,
+            "request_evidence": 49,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_zero": {
+            "trials": 49,
+            "recommended": 48,
+            "changed_core_winner": 2,
+            "wrong_release": 1,
+            "review_required": 1
+          },
+          "shared_swap": {
+            "trials": 1,
+            "recommended": 1,
+            "changed_core_winner": 1,
+            "wrong_release": 1
+          }
+        }
+      },
+      "expected_totals": {
+        "jury": 2146,
+        "public": 2204
+      },
+      "winner_with_totals": {
+        "clean_status": "recommended",
+        "clean_reasons": [],
+        "clean_winner_stability": 1.0,
+        "stress": {
+          "missing": {
+            "trials": 52,
+            "request_evidence": 52,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "zero": {
+            "trials": 49,
+            "request_evidence": 49,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_zero": {
+            "trials": 49,
+            "request_evidence": 49,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_swap": {
+            "trials": 1,
+            "recommended": 1,
+            "changed_core_winner": 1,
+            "wrong_release": 1
+          }
+        }
+      },
+      "lineage": {
+        "labels_only": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 1
+          }
+        },
+        "linked_copies": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 52,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 52,
+            "wrong_release": 0
+          }
+        },
+        "unknown_copy": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 52,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 52,
+            "wrong_release": 0
+          }
+        },
+        "incorrect_metadata": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 1
+          }
+        },
+        "with_auditor": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 4,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          }
+        },
+        "same_claim": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 52,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 52,
+            "wrong_release": 0
+          }
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "compared": 1725,
+      "disagreements": 0,
+      "clean_status": "review_required",
+      "clean_reference": "BG",
+      "clean_coverage": 1.0,
+      "clean_reasons": [
+        "Local ranking sensitivity"
+      ],
+      "clean_margin": 0.34694328659845897,
+      "clean_local_stability": 0.0,
+      "clean_winner_stable": true,
+      "stress": {
+        "missing": {
+          "trials": 50,
+          "request_evidence": 50,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "zero": {
+          "trials": 47,
+          "request_evidence": 47,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "shared_zero": {
+          "trials": 47,
+          "review_required": 47,
+          "changed_core_winner": 2,
+          "wrong_release": 0
+        },
+        "shared_swap": {
+          "trials": 1,
+          "review_required": 1,
+          "changed_core_winner": 1,
+          "wrong_release": 0
+        }
+      },
+      "winner_scope": {
+        "clean_status": "recommended",
+        "clean_reasons": [],
+        "clean_winner_stability": 1.0,
+        "stress": {
+          "missing": {
+            "trials": 50,
+            "request_evidence": 50,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "zero": {
+            "trials": 47,
+            "request_evidence": 47,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_zero": {
+            "trials": 47,
+            "recommended": 47,
+            "changed_core_winner": 2,
+            "wrong_release": 2
+          },
+          "shared_swap": {
+            "trials": 1,
+            "recommended": 1,
+            "changed_core_winner": 1,
+            "wrong_release": 1
+          }
+        }
+      },
+      "expected_totals": {
+        "jury": 2030,
+        "public": 2088
+      },
+      "winner_with_totals": {
+        "clean_status": "recommended",
+        "clean_reasons": [],
+        "clean_winner_stability": 1.0,
+        "stress": {
+          "missing": {
+            "trials": 50,
+            "request_evidence": 50,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "zero": {
+            "trials": 47,
+            "request_evidence": 47,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_zero": {
+            "trials": 47,
+            "request_evidence": 47,
+            "changed_core_winner": 2,
+            "wrong_release": 0
+          },
+          "shared_swap": {
+            "trials": 1,
+            "recommended": 1,
+            "changed_core_winner": 1,
+            "wrong_release": 1
+          }
+        }
+      },
+      "lineage": {
+        "labels_only": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 1
+          }
+        },
+        "linked_copies": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          }
+        },
+        "unknown_copy": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          }
+        },
+        "incorrect_metadata": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 1
+          }
+        },
+        "with_auditor": {
+          "clean": {
+            "status": "recommended",
+            "conflicting_cells": 0,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 4,
+            "unsupported_cells": 0,
+            "wrong_release": 0
+          }
+        },
+        "same_claim": {
+          "clean": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          },
+          "swap": {
+            "status": "request_evidence",
+            "conflicting_cells": 0,
+            "unsupported_cells": 50,
+            "wrong_release": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 
+from adi.governance import Case
+from adi.interfaces.governed import Measurements
 from adi.schemas.decision_output import DecisionOutput
 from adi.schemas.decision_request import DecisionRequest
 
@@ -56,3 +60,25 @@ def get_policy(policy_name: str) -> dict:
         return policy.to_audit_dict()
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+def create_governed_app(case: Case, *, records: Path | None = None) -> FastAPI:
+    """Standalone app. No ungoverned ranking or review endpoints."""
+    from adi.interfaces.governed import evaluate_measurements
+
+    governed = FastAPI(title="ADI Governance", version=app.version)
+    trusted = case.model_copy(deep=True)
+
+    @governed.post("/govern")
+    def assess(inputs: Measurements) -> dict:
+        try:
+            record = evaluate_measurements(trusted, inputs)
+            if records:
+                record.save(records / (record.digest + ".json"))
+            return record.public_result()
+        except OSError as exc:
+            raise HTTPException(status_code=500, detail="Unable to preserve record") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return governed

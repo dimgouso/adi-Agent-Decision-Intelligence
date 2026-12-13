@@ -33,7 +33,9 @@ def _set_option_value(
             v.value = value if isinstance(value, (int, float)) else None
             return
     option.values.append(
-        OptionValue(criterion_name=criterion_name, value=value if isinstance(value, (int, float)) else None)
+        OptionValue(
+            criterion_name=criterion_name, value=value if isinstance(value, (int, float)) else None
+        )
     )
 
 
@@ -42,6 +44,12 @@ def _set_criterion_weight(request: DecisionRequest, criterion_name: str, weight:
     if criterion is None:
         raise ValueError(f"Criterion '{criterion_name}' not found")
     criterion.weight = weight
+    if request.preferences is not None or request.profile_id:
+        from adi.schemas.decision_request import WeightProfile
+
+        if request.preferences is None:
+            request.preferences = WeightProfile()
+        request.preferences.weights[criterion_name] = weight
 
 
 def apply_changes(request: DecisionRequest, changes: dict[str, Any]) -> DecisionRequest:
@@ -77,7 +85,7 @@ def apply_changes(request: DecisionRequest, changes: dict[str, Any]) -> Decision
                 "criteria.<name>, or policy_overrides.<key>"
             )
 
-    return modified
+    return DecisionRequest.model_validate(modified.model_dump())
 
 
 def what_if(
@@ -109,13 +117,15 @@ def compare_scenarios(
 
     base_output = decide_fn(request)
     base_best = base_output.best_option
-    base_ranking = [r.option_name for r in base_output.ranking]
+    top2_sets = [{r.option_name for r in base_output.top_n if r.rank <= 2}]
+    base_ranking = [r.option_name for r in base_output.top_n]
 
     results: list[ScenarioResult] = [
         ScenarioResult(
             scenario_label="base",
             changes={},
             best_option=base_best,
+            leaders=base_output.leaders,
             confidence=base_output.overall_confidence,
             ranking=base_ranking,
         )
@@ -123,24 +133,27 @@ def compare_scenarios(
 
     for ch in scenarios:
         out = what_if(request, ch, decide_fn)
+        top2_sets.append({r.option_name for r in out.top_n if r.rank <= 2})
         results.append(
             ScenarioResult(
                 scenario_label=_auto_label(ch),
                 changes=ch,
                 best_option=out.best_option,
+                leaders=out.leaders,
                 confidence=out.overall_confidence,
-                ranking=[r.option_name for r in out.ranking],
+                ranking=[r.option_name for r in out.top_n],
             )
         )
 
-    same_as_base = sum(1 for r in results if r.best_option == base_best)
+    same_as_base = sum(
+        1 for r in results if r.leaders and set(r.leaders) == set(base_output.leaders)
+    )
     ranking_stability = same_as_base / len(results)
 
-    top2_sets = [set(r.ranking[:2]) for r in results if len(r.ranking) >= 2]
     robust_options = sorted(set.intersection(*top2_sets)) if top2_sets else []
 
     critical_thresholds: dict[str, float] = {}
-    path_points: dict[str, list[tuple[float, str]]] = {}
+    path_points: dict[str, list[tuple[float, str | None]]] = {}
     for idx, ch in enumerate(scenarios, start=1):
         for path, val in ch.items():
             if isinstance(val, (int, float)):
@@ -152,7 +165,7 @@ def compare_scenarios(
             v1, opt1 = sorted_pts[i]
             v2, opt2 = sorted_pts[i + 1]
             if opt1 != opt2:
-                critical_thresholds[path.rsplit(".", maxsplit=1)[-1]] = (v1 + v2) / 2.0
+                critical_thresholds[path] = (v1 + v2) / 2.0
                 break
 
     return ScenarioComparison(

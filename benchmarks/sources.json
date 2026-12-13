@@ -1,0 +1,182 @@
+[
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/methods/mcda_method.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "c89bc638cf1ace8c71a7b806046f4ab88bd521716db2607779338b50db1bbc0a"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/helpers.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "ca4bb725e3e45fb3786b5cd3c4d9cf5b9fa679cfa7491302c4e0fe3497019031"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/normalizations.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "da8a4e3f636ecc908417775e8b5abc4187fed4252185e8864f33777c9a7e0de4"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/io/__init__.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "a4d153af87587592422776e6766d004cf53ce16347fa9a7620600dd66df517fb"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/io/mcda_results.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "11f2a1f88fc4f6ebd99743b433d72d860794fc2f02bda2a3a2faced8b3217a21"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/io/tabledesc.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "e38802395b50648fa7e18254b7fb450ce2700597951284e231a9a8d070ae8fa8"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/io/table.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "0308fbb1dc814ba38c0519b6860f972b89f753875129151ea0189778ac83cf88"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/io/mcda_problem.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "2c42dcf29ac582f006430b21000099311aaafe2b71fca57a69c422898e6124a3"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/validators.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "515ea3fed9c34aeaa12f3bc0038a90e8ee6a29a08fd4e9d404fc38de7a733e17"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/methods/topsis.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "e9548ea458f2e3c0d5b834f0e22483707d173c25d413217fb2f1d4940afe8131"
+  },
+  {
+    "repo": "kotbaton/pymcdm",
+    "path": "pymcdm/methods/wsm.py",
+    "commit": "ee07c942d1f78147ba9761cf9d1e1f81a9e9da31",
+    "sha256": "86b7b3ac21a6149df3d8db0764a3f55f82e1433efda5378359a9655bd0c99052"
+  },
+  {
+    "repo": "Valdecy/pyDecision",
+    "path": "pyDecision/algorithm/topsis.py",
+    "commit": "07e59ab68bc37bf571211a97ece5685e3adb227a",
+    "sha256": "053dbd2e039d602ca0923ba98663f3203cd632ba74492f568e7efb796b8507e9"
+  },
+  {
+    "repo": "Valdecy/pyDecision",
+    "path": "pyDecision/algorithm/saw.py",
+    "commit": "07e59ab68bc37bf571211a97ece5685e3adb227a",
+    "sha256": "468a7f13317e9f4ca6b64c88048fe7173847642968f7a8fa1402b965ed07b797"
+  },
+  {
+    "repo": "pleonardas/mcdm-renovation-ranking",
+    "path": "data/decision_matrix.csv",
+    "commit": "8e6da3b5dc9bd24a3ac9964b307062fdd63851df",
+    "sha256": "eac00474756e2fcbabf9cebabf50178f1a66fb6a58c66a6eed30d939983aac7f"
+  },
+  {
+    "repo": "pleonardas/mcdm-renovation-ranking",
+    "path": "data/expert_ranks.csv",
+    "commit": "8e6da3b5dc9bd24a3ac9964b307062fdd63851df",
+    "sha256": "704c455c73daf0e0d1885d9ce4207fc23286c99ac3bb29e517fb8904513b4cf0"
+  },
+  {
+    "repo": "pleonardas/mcdm-renovation-ranking",
+    "path": "tests/expected/final__topsis_rank.csv",
+    "commit": "8e6da3b5dc9bd24a3ac9964b307062fdd63851df",
+    "sha256": "edda8b338da6c39da942570ec3a086e6152e39ed300117631e2404e54a1bb251"
+  },
+  {
+    "repo": "vincentarelbundock/Rdatasets",
+    "path": "csv/HSAUR/heptathlon.csv",
+    "commit": "1dcc2bf5f955cc1224a3e1307256e1fe86b68dae",
+    "sha256": "80849caab71f350c3b7404d58347e1297a1f29debd1b0e7ba4d7510b0f19e48f"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2016/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "68ad956650b15e3ddc236102a8e36426519d3b3caefd0d69c38aeff109da3bb1"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2017/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "aa04592ff5127192cfc5f0c139b2f63344272717fd593f48c7fc1bbe7b232661"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2018/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "74a9ce196ccc47b4612cc71312abfed27dcfc600f0083f8192114f091929b289"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2019/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "2edf66b465ce7b7d8d4e66dd10df53ec575fdd38a5f559d7115cdde20cab0523"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2021/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "9e277ce0dba49c2653df74980bc55b8b35c040cca1aebe4cfe0b69ac5e5afbb0"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2022/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "b2f3a5b11c9480a08547a1a8d4d98ab8e6c0cc1f43dff4b03f573df86592df13"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2023/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "e16d1ae1075596a7e2cc7788b4a7b23b8db2cbea1da129c56019c89162a1ae2c"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2024/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "510e52a019d044951f4250932be080ecba1917bf61aad1fb2442c3912a944314"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2025/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "997efcd6615b5db88dcd4fe6dc16df487c2d6a69c94e72f9f9666c0769c04c56"
+  },
+  {
+    "repo": "EurovisionAPI/dataset",
+    "path": "data/senior/2026/rounds/final.json",
+    "commit": "e56411125d4b91dc61f08dfb8d3c8a9fc91a6ad5",
+    "sha256": "59c9bbff1dc8ef0b4444a055f7f9c40a755d38f5478525a442fae191904cf9ae"
+  },
+  {
+    "repo": "fortify-flowerdewt/eurovision-maps",
+    "path": "data/votes_2024.csv",
+    "commit": "ef6c3d19062a38f237478db61d7f12fb82703539",
+    "sha256": "9f289c6518e75f499de74df7b77788e472cbf6235860adf0cce549dfb9f8c96f"
+  },
+  {
+    "repo": "fortify-flowerdewt/eurovision-maps",
+    "path": "data/votes_2025.csv",
+    "commit": "ef6c3d19062a38f237478db61d7f12fb82703539",
+    "sha256": "5be230d7e6585864ae299a9d7e3d25411c151fc28151e33ecea8d8766b67c86e"
+  },
+  {
+    "repo": "fortify-flowerdewt/eurovision-maps",
+    "path": "data/votes_2026.csv",
+    "commit": "ef6c3d19062a38f237478db61d7f12fb82703539",
+    "sha256": "1c60d370362f899a9bd68ee2d4f6957007888747c0b26bb20f6d977a2c3a9a5f"
+  }
+]

@@ -1,0 +1,155 @@
+{
+  "request": {
+    "context": "Illustrative supplier selection with fixed procurement scales",
+    "criteria": [
+      {
+        "name": "quality",
+        "weight": 0.55,
+        "bounds": [
+          60,
+          100
+        ]
+      },
+      {
+        "name": "cost",
+        "weight": 0.45,
+        "direction": "cost",
+        "bounds": [
+          80,
+          120
+        ]
+      }
+    ],
+    "options": [
+      {
+        "name": "Atlas",
+        "values": [
+          {
+            "criterion_name": "quality",
+            "value": 96,
+            "confidence": 0.9
+          },
+          {
+            "criterion_name": "cost",
+            "value": 108,
+            "confidence": 1.0
+          }
+        ]
+      },
+      {
+        "name": "Beacon",
+        "values": [
+          {
+            "criterion_name": "quality",
+            "value": 76,
+            "confidence": 0.9
+          },
+          {
+            "criterion_name": "cost",
+            "value": 88,
+            "confidence": 1.0
+          }
+        ]
+      },
+      {
+        "name": "Cedar",
+        "values": [
+          {
+            "criterion_name": "quality",
+            "value": 99,
+            "confidence": 1.0
+          },
+          {
+            "criterion_name": "cost",
+            "value": 140,
+            "confidence": 1.0
+          }
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "constraint_type": "max_value",
+        "criterion_name": "cost",
+        "threshold": 120
+      }
+    ],
+    "weight_sampling": {
+      "samples": 5000,
+      "concentration": 20,
+      "seed": 42
+    }
+  },
+  "config": {
+    "policy": {
+      "version": "procurement-1.0",
+      "critical_criteria": [
+        "quality"
+      ],
+      "min_stability": 0.8
+    },
+    "observations": [
+      {
+        "option": "Atlas",
+        "criterion": "cost",
+        "source": "Atlas-cost-sheet",
+        "revision": "1",
+        "origin": "Atlas-sales",
+        "value": 108,
+        "quality": 1.0
+      },
+      {
+        "option": "Beacon",
+        "criterion": "quality",
+        "source": "Beacon-quality-sheet",
+        "revision": "1",
+        "origin": "Beacon-lab",
+        "value": 76,
+        "quality": 0.9
+      },
+      {
+        "option": "Beacon",
+        "criterion": "cost",
+        "source": "Beacon-cost-sheet",
+        "revision": "1",
+        "origin": "Beacon-sales",
+        "value": 88,
+        "quality": 1.0
+      },
+      {
+        "option": "Cedar",
+        "criterion": "quality",
+        "source": "Cedar-quality-sheet",
+        "revision": "1",
+        "origin": "Cedar-lab",
+        "value": 99,
+        "quality": 1.0
+      },
+      {
+        "option": "Cedar",
+        "criterion": "cost",
+        "source": "Cedar-cost-sheet",
+        "revision": "1",
+        "origin": "Cedar-sales",
+        "value": 140,
+        "quality": 1.0
+      }
+    ],
+    "questions": [
+      {
+        "option": "Atlas",
+        "criterion": "quality",
+        "outcomes": [
+          {
+            "value": 88,
+            "probability": 0.5
+          },
+          {
+            "value": 96,
+            "probability": 0.5
+          }
+        ]
+      }
+    ]
+  }
+}

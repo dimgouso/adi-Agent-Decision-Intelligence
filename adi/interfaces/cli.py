@@ -110,5 +110,56 @@ def validate(
         raise typer.Exit(1)
 
 
+def _print_record(record, destination: Optional[Path]):
+    if destination:
+        record.save(destination)
+    typer.echo(json.dumps(record.public_result(), indent=2, ensure_ascii=False))
+
+
+@app.command("govern")
+def govern_case(case_file: Path, record: Optional[Path] = typer.Option(None, "--record")):
+    """Assess a trusted case. Optionally keep the sensitive snapshot for local review."""
+    from adi.governance import Case, govern
+
+    try:
+        case = Case.model_validate_json(case_file.read_text(encoding="utf-8"))
+        _print_record(govern(case.request, case.config), record)
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
+@app.command()
+def replay(record: Path, digest: Optional[str] = typer.Option(None, "--digest")):
+    """Check a record against an optional separate receipt, then recompute its result."""
+    from adi.governance import DecisionRecord
+
+    try:
+        original = DecisionRecord.model_validate_json(record.read_text(encoding="utf-8"))
+        if not original.verify(digest) or not original.replay():
+            raise ValueError("Record verification or replay failed")
+        typer.echo("Verified and reproduced " + original.digest)
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
+@app.command("review")
+def review_case(
+    record: Path,
+    reviewer: str = typer.Option(...),
+    reason: str = typer.Option(...),
+    action: str = typer.Option(...),
+    output: Path = typer.Option(...),
+):
+    """Record a named approve/reject action in a new file."""
+    from adi.governance import DecisionRecord, review
+
+    try:
+        original = DecisionRecord.model_validate_json(record.read_text(encoding="utf-8"))
+        revised = review(original, reviewer=reviewer, reason=reason, action=action)
+        _print_record(revised, output)
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 if __name__ == "__main__":
     app()

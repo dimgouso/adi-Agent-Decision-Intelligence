@@ -8,8 +8,11 @@ Every decision output must be fully explainable. This module generates:
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
+from adi.core.policy import ConstraintPriorityMode
 from adi.schemas.decision_output import (
     ConstraintReport,
     CounterfactualItem,
@@ -21,7 +24,6 @@ from adi.schemas.decision_request import (
     Criterion,
     Option,
 )
-from adi.core.policy import ConstraintPriorityMode
 
 
 def compute_criterion_contributions(
@@ -30,43 +32,40 @@ def compute_criterion_contributions(
     normalized_weights: np.ndarray,
     normalized_values: dict[str, float | None],
     final_score: float,
+    use_cell_confidence: bool = False,
+    topsis_enabled: bool = False,
 ) -> list[CriterionContribution]:
     """
-    Compute how much each criterion contributed to the option's final score.
+    Describe the weighted inputs to aggregation. TOPSIS distances are non-additive.
     """
-    contributions = []
-    total_weighted = sum(
-        (normalized_values.get(c.name) or 0.0) * w
-        for c, w in zip(criteria, normalized_weights)
-    )
+    from adi.core.uncertainty import compute_evidence_quality
 
-    for i, criterion in enumerate(criteria):
-        weight = float(normalized_weights[i])
+    contributions = []
+    missing_fill = 0.5 if topsis_enabled else 0.0
+    for criterion, weight in zip(criteria, normalized_weights):
         raw_val = option.get_value(criterion.name)
         norm_val = normalized_values.get(criterion.name)
         missing = raw_val is None
-
-        weighted_score = (norm_val or 0.0) * weight
-        contribution_pct = (
-            (weighted_score / total_weighted * 100.0) if total_weighted > 0 else 0.0
-        )
-
-        from adi.core.uncertainty import compute_evidence_quality
-
         eq = compute_evidence_quality(option, criterion)
-
+        weighted_score = weight * (norm_val if norm_val is not None else missing_fill)
+        if use_cell_confidence:
+            weighted_score *= eq
         contributions.append(
             CriterionContribution(
                 criterion_name=criterion.name,
                 raw_value=raw_val,
                 normalized_value=norm_val,
                 weighted_score=weighted_score,
-                contribution_pct=contribution_pct,
+                contribution_pct=0.0,
                 evidence_quality=eq,
                 missing=missing,
             )
         )
 
+    total = sum(c.weighted_score for c in contributions)
+    if total > 0:
+        for c in contributions:
+            c.contribution_pct = 100 * c.weighted_score / total
     return contributions
 
 
@@ -138,8 +137,10 @@ def _check_single_constraint(
 
         raw = option.get_value(constraint.criterion_name)
         if raw is None:
-            return True, False, (
-                f"Missing value for '{constraint.criterion_name}' — cannot satisfy constraint"
+            return (
+                True,
+                False,
+                (f"Missing value for '{constraint.criterion_name}' — cannot satisfy constraint"),
             )
 
         if ct == ConstraintType.MIN_VALUE:
@@ -161,89 +162,30 @@ def _check_single_constraint(
 
 def compute_counterfactuals(
     option: Option,
-    criteria: list[Criterion],
-    normalized_weights: np.ndarray,
-    all_option_names: list[str],
-    all_scores: np.ndarray,
     current_rank: int,
+    replay_rank: Callable[[Option], int | None],
     perturbation_pct: float = 20.0,
-    normalized_values: dict[str, float | None] | None = None,
-    all_options: list[Option] | None = None,
 ) -> list[CounterfactualItem]:
-    """
-    'What if criterion X improved/worsened by perturbation_pct%?'
-
-    For each criterion, simulate increasing/decreasing the option's normalized value
-    by perturbation_pct and recalculate its score to determine new rank.
-
-    normalized_values: pre-computed {criterion_name: normalized_value} for this option
-    all_options: full option list for proper normalization context (min-max needs population)
-
-    Returns list of meaningful counterfactuals (only those that change rank).
-    """
-    from adi.core.fuzzy import normalize_criterion_values
-    from adi.schemas.decision_request import OptionValue
-
-    counterfactuals = []
-    delta = perturbation_pct / 100.0
-
-    for i, criterion in enumerate(criteria):
-        weight = float(normalized_weights[i])
-        raw = option.get_value(criterion.name)
-        if raw is None:
+    """Report feasible changes after replaying the complete scoring policy."""
+    items = []
+    for i, value in enumerate(option.values):
+        if value.value is None or value.value == 0:
             continue
-
-        # Use pre-computed normalized value when available (avoids single-option min==max bug)
-        if normalized_values is not None:
-            current_norm = normalized_values.get(criterion.name)
-        else:
-            current_norm_values = normalize_criterion_values(criterion, [option])
-            current_norm = current_norm_values.get(option.name)
-        if current_norm is None:
-            continue
-
-        for direction, sign in [("increase", +1), ("decrease", -1)]:
-            perturbed_raw = raw * (1 + sign * delta)
-            fake_option = Option(
-                name=option.name,
-                values=[
-                    ov if ov.criterion_name != criterion.name
-                    else OptionValue(criterion_name=criterion.name, value=perturbed_raw)
-                    for ov in option.values
-                ],
-            )
-            # Normalize within the full population so min-max has meaningful range
-            if all_options is not None:
-                population = [
-                    fake_option if o.name == option.name else o
-                    for o in all_options
-                ]
-            else:
-                population = [fake_option]
-            new_norms = normalize_criterion_values(criterion, population)
-            new_norm = new_norms.get(option.name)
-            if new_norm is None:
+        for direction, sign in (("increase", 1), ("decrease", -1)):
+            raw = value.value + sign * abs(value.value) * (perturbation_pct / 100)
+            if not np.isfinite(raw):
                 continue
-
-            norm_delta = (new_norm - current_norm) * weight
-            new_score = float(all_scores[all_option_names.index(option.name)]) + norm_delta
-            new_score = max(0.0, min(1.0, new_score))
-
-            updated_scores = all_scores.copy()
-            idx = all_option_names.index(option.name)
-            updated_scores[idx] = new_score
-            new_rank = int(np.sum(updated_scores > new_score)) + 1
-            rank_change = current_rank - new_rank  # positive = improved
-
-            if rank_change != 0:
-                counterfactuals.append(
+            values = option.values.copy()
+            values[i] = value.model_copy(update={"value": raw})
+            new_rank = replay_rank(option.model_copy(update={"values": values}))
+            if new_rank is not None and new_rank != current_rank:
+                items.append(
                     CounterfactualItem(
-                        criterion_name=criterion.name,
+                        criterion_name=value.criterion_name,
                         direction=direction,
                         delta_pct=perturbation_pct,
                         new_rank=new_rank,
-                        rank_change=rank_change,
+                        rank_change=current_rank - new_rank,
                     )
                 )
-
-    return counterfactuals
+    return items

@@ -31,10 +31,10 @@ def triangular_membership(x: float, a: float, b: float, c: float) -> float:
     """
     if math.isnan(x):
         return 0.0
+    if x == b:
+        return 1.0
     if x <= a or x >= c:
         return 0.0
-    if a == b == c:
-        return 1.0 if x == b else 0.0
     if x <= b:
         return (x - a) / (b - a) if b != a else 1.0
     return (c - x) / (c - b) if c != b else 1.0
@@ -44,7 +44,7 @@ def trapezoidal_membership(x: float, a: float, b: float, c: float, d: float) -> 
     """Trapezoidal MF: 0 outside [a, d], 1.0 on [b, c]."""
     if math.isnan(x):
         return 0.0
-    if x <= a or x >= d:
+    if x < a or x > d:
         return 0.0
     if b <= x <= c:
         return 1.0
@@ -118,7 +118,7 @@ def _defuzzify_centroid_definitions(
         return 0.5
     lo, hi = min(all_bounds), max(all_bounds)
     if lo == hi:
-        return lo
+        return 0.5
     x_vals = np.linspace(lo, hi, DEFUZZIFY_RESOLUTION)
     aggregated = np.zeros_like(x_vals)
     for fs in fuzzy_sets:
@@ -130,8 +130,8 @@ def _defuzzify_centroid_definitions(
             aggregated[i] = max(aggregated[i], min(raw, mu_weight))
     total_area = float(np.sum(aggregated))
     if total_area == 0.0:
-        return (lo + hi) / 2.0
-    return float(np.sum(x_vals * aggregated) / total_area)
+        return 0.5
+    return float(np.average((x_vals - lo) / (hi - lo), weights=aggregated))
 
 
 def fuzzify_value_with_confidence(
@@ -186,7 +186,9 @@ def defuzzify_centroid(memberships: dict[str, float], fuzzy_set: FuzzySet) -> fl
         denominator += mu
     if denominator == 0.0:
         return 0.5
-    return max(0.0, min(1.0, numerator / denominator))
+    lo = min(t[0] for t in sets.values())
+    hi = max(t[2] for t in sets.values())
+    return min_max_normalize(numerator / denominator, lo, hi)
 
 
 def fuzzify_value(value: float, fuzzy_set: FuzzySet) -> float:
@@ -213,7 +215,7 @@ def min_max_normalize(
     For BENEFIT: higher = better (normalized value closer to 1 = better)
     For COST:    lower = better (inverted: 1 - normalized)
     """
-    if math.isclose(max_val, min_val):
+    if max_val == min_val:
         return 0.5
     normalized = (value - min_val) / (max_val - min_val)
     normalized = max(0.0, min(1.0, normalized))
@@ -251,8 +253,7 @@ def normalize_criterion_values(
     if not present_values:
         return {opt.name: None for opt in options}
 
-    min_val = float(np.min(present_values))
-    max_val = float(np.max(present_values))
+    min_val, max_val = criterion.bounds or (min(present_values), max(present_values))
 
     result: dict[str, float | None] = {}
     for opt in options:
@@ -263,13 +264,15 @@ def normalize_criterion_values(
 
         if criterion.fuzzy_set_definitions:
             conf = _effective_confidence(opt, criterion.name)
-            result[opt.name] = fuzzify_value_with_confidence(
-                raw, conf, criterion.fuzzy_set_definitions
-            )
+            degree = fuzzify_value_with_confidence(raw, conf, criterion.fuzzy_set_definitions)
         elif criterion.fuzzy_set is not None:
-            result[opt.name] = fuzzify_value(raw, criterion.fuzzy_set)
+            degree = fuzzify_value(raw, criterion.fuzzy_set)
         else:
             result[opt.name] = min_max_normalize(raw, min_val, max_val, criterion.direction)
+            continue
+        result[opt.name] = (
+            1.0 - degree if criterion.direction == CriterionDirection.COST else degree
+        )
 
     return result
 

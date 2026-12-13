@@ -1,29 +1,63 @@
 # ADI — Agent Decision Intelligence
 
-**Rank options, quantify confidence, and explain the decision.**
+**Rank options and show which priorities would change the winner.**
 
 [![CI](https://github.com/dimgouso/adi-Agent-Decision-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/dimgouso/adi-Agent-Decision-Intelligence/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/dimgouso/adi-Agent-Decision-Intelligence?sort=semver)](https://github.com/dimgouso/adi-Agent-Decision-Intelligence/releases)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 
-ADI is a Python library for structured multi-criteria decisions. Give it options, weighted criteria, constraints, and evidence confidence; it returns a ranked result with explainability, sensitivity analysis, and feedback-driven learning.
+ADI is a Python decision engine for applications and AI agents. Give it alternatives, criteria, evidence and rules. It returns an auditable ranking, flags ties and infeasible decisions, and can replay different priorities without calling an LLM.
 
-It is designed for two use cases:
+## A decision that looks stable
 
-- application code that needs auditable decision logic
-- LLM agents that should call a deterministic ranking tool instead of improvising tradeoffs
+Atlas offers higher quality. Beacon costs less. Cedar exceeds the budget. At 55% weight on quality, **Atlas wins all four local sensitivity checks**. Broader changes in priorities tell a different story.
 
-Status: `alpha`. The core API is usable today, but expect refinement as real-world usage expands.
+| Supplier | Score | First place across 5,000 weight draws |
+|---|---:|---:|
+| Atlas | 0.6286 | 68.42% |
+| Beacon | 0.5787 | 31.58% |
+| Cedar | Excluded | — |
 
-## Why ADI
+This synthetic example has an exact tipping point. Beacon wins when cost carries more than half the weight. The shares depend on the assumed distribution of priorities. [Read the derivation, sources and limitations](docs/METHODOLOGY.md) or inspect the [input JSON](examples/supplier.json).
 
-- **Deterministic ranking**: scores and ranks options from explicit structured inputs.
-- **Confidence-aware output**: low-confidence evidence can reduce score impact or lower final confidence.
-- **Explainable decisions**: returns criterion contributions, constraint reports, and counterfactual guidance.
-- **Scenario analysis**: supports what-if runs and cross-scenario comparison.
-- **Learning loop**: feedback can update saved preference profiles for future runs.
-- **Agent-ready**: ships OpenAI and Anthropic tool schemas out of the box.
+## When should an agent withhold the recommendation?
+
+The optional [ADI Governance module](docs/GOVERNANCE.md) checks each submitted value against a host-controlled source register. In the supplier example, the ranking favors Atlas, but its quality claim has no supporting measurement. The governed response withholds the winner and identifies what to check.
+
+```json
+{
+  "status": "request_evidence",
+  "best_option": null,
+  "reasons": ["Atlas/quality: unsupported", "Insufficient supported measurements"]
+}
+```
+
+This excerpt comes from [the governed case](examples/governed.json). The full report includes evidence coverage, conflicting sources, alternative outcomes and the value of resolving one measurement. Named reviews produce a separate record linked to the original. The [synthetic benchmark](docs/GOVERNANCE.md#synthetic-stress-test) shows both prevented errors and the limits of relying on one source.
+
+## Do two sources give two confirmations?
+
+A bulletin and a dashboard both copy the same lab sheet. With [source independence](docs/GOVERNANCE.md#source-independence) enabled, ADI follows the dependencies declared by the host and counts **one** confirmation. If the original claim came from that sheet too, neither copy can corroborate it.
+
+Run `python -m examples.source_independence` to see how a [simulated independent tally](examples/source_independence.py) changes the result. The [paired experiments](benchmarks/README.md#6-can-two-publishers-confirm-the-same-claim) show what happens when the source declarations are wrong.
+
+## Does a change in second place matter?
+
+Two panels each award 100 points. Atlas stays first in every local weight check. Beacon and Cedar trade places. The full order is stable in **0 of 4** checks and the winner in **4 of 4**.
+
+| Decision to make | Policy setting | Result |
+|---|---|---|
+| Publish the full order | `stability_scope="ranking"` (default) | Request review |
+| Select one finalist | `stability_scope="winner"` | Recommend Atlas |
+| Select one finalist with an incomplete point total | Winner with `expected_totals` | Request evidence |
+
+Run [the panel example](examples/winner_stability.py) with `python -m examples.winner_stability`. A stable winner can still be based on incorrect inputs. [Choose a review policy](docs/GOVERNANCE.md#choosing-a-stability-scope) and check the [shared-error experiments](benchmarks/README.md#5-when-should-a-lower-rank-change-trigger-review).
+
+## Checks against public data
+
+Across 405 decision matrices, ADI scores agreed with PyMCDM and pyDecision within 10⁻¹² after matching normalization. In a separate test on 393 held-out public ballots, using other public votes alone recovered the favorite more often than ADI with equal jury and public weights (30.5% vs 17.8% for weighted sum).
+
+[Explore the real cases, evidence checks and reproducible results](benchmarks/README.md).
 
 ## Install
 
@@ -31,8 +65,10 @@ From source:
 
 ```bash
 git clone https://github.com/dimgouso/adi-Agent-Decision-Intelligence.git
-cd adi-decision
-pip install -e .
+cd adi-Agent-Decision-Intelligence
+python -m pip install -e .
+python -m examples.robustness
+python -m examples.governance
 ```
 
 With development tooling:
@@ -41,16 +77,10 @@ With development tooling:
 pip install -e ".[dev]"
 ```
 
-After PyPI publishing is enabled:
-
-```bash
-pip install adi-decision
-```
-
-## Quick Start
+## Quick start
 
 ```python
-from adi import DecisionRequest, decide
+from adi import DecisionRequest, WeightSampling, decide
 from adi.schemas.decision_request import Criterion, Option, OptionValue
 
 request = DecisionRequest(
@@ -75,16 +105,29 @@ request = DecisionRequest(
         Criterion(name="quality", weight=0.55, direction="benefit"),
     ],
     policy_name="balanced",
+    weight_sampling=WeightSampling(samples=1000, concentration=20, seed=42),
 )
 
 output = decide(request)
 
-print(output.best_option)
+print(output.status, output.best_option, output.leaders)
+print(output.sensitivity.winner_stability, output.sensitivity.winner_changes)
+if output.weight_robustness:
+    print(output.weight_robustness.first_place_share)
 for item in output.ranking:
     print(item.option_name, item.score, item.confidence)
 ```
 
+### Reading the result
+
+- **ranked** gives one eligible winner. Check the evidence and replay alternative weights in `weight_robustness.example_winning_weights` through `WeightProfile`.
+- **tie** returns all joint leaders. **infeasible** returns none. Both return `best_option=None`. Always check the status before acting.
+- Omit `weight_sampling` for deterministic scoring and local sensitivity alone. Use fixed criterion `bounds` and TOPSIS `fixed_ideals` when you have defensible reference scales.
+- This is an alpha development branch. [Review behavior changes](CHANGELOG.md) before upgrading.
+
 ## LLM Agent Integration
+
+For controlled workflows use [the governed adapter or MCP server](docs/GOVERNANCE.md#integrating-agents) with a host-supplied policy. The following example provides ordinary ranking only.
 
 ```python
 from adi import call_adi_tool, get_openai_tools
@@ -101,14 +144,16 @@ result = call_adi_tool(tool_arguments)
 CLI:
 
 ```bash
-adi validate request.json
-adi decide --input request.json
-adi decide --input request.json --policy risk_averse
+python -m pip install -e ".[cli]"
+adi validate examples/supplier.json
+adi decide --input examples/supplier.json
+adi decide --input examples/supplier.json --policy risk_averse
 ```
 
 API:
 
 ```bash
+python -m pip install -e ".[api]"
 uvicorn adi.interfaces.api:app --reload
 ```
 

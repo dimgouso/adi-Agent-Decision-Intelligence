@@ -41,6 +41,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+benchmark = [
+    "scipy>=1.11",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+]
 cli = [
     "typer>=0.9.0",
 ]
@@ -54,6 +59,8 @@ all = [
     "uvicorn[standard]>=0.27.0",
 ]
 dev = [
+    "typer>=0.9.0",
+    "fastapi>=0.110.0",
     "build>=1.2.2",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
@@ -72,16 +79,27 @@ Releases = "https://github.com/dimgouso/adi-Agent-Decision-Intelligence/releases
 
 [project.scripts]
 adi = "adi.interfaces.cli:app"
+adi-mcp = "adi.interfaces.mcp:main"
 
 [tool.hatch.build.targets.sdist]
+core-metadata-version = "2.4"
 include = [
     "/adi",
+    "/examples",
+    "/benchmarks/*.py",
+    "/benchmarks/README.md",
+    "/benchmarks/sources.json",
+    "/benchmarks/results",
+    "/docs",
+    "/tests",
+    "/conftest.py",
     "/CHANGELOG.md",
     "/LICENSE",
     "/README.md",
 ]
 
 [tool.hatch.build.targets.wheel]
+core-metadata-version = "2.4"
 packages = ["adi"]
 
 [tool.pytest.ini_options]

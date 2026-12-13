@@ -14,7 +14,9 @@ class CriterionContribution(BaseModel):
     raw_value: float | None
     normalized_value: float | None
     weighted_score: float
-    contribution_pct: float = Field(description="Percentage of total score from this criterion")
+    contribution_pct: float = Field(
+        description="Share of weighted inputs before distance and policy adjustments"
+    )
     evidence_quality: float = Field(ge=0.0, le=1.0)
     missing: bool = False
 
@@ -53,27 +55,60 @@ class OptionResult(BaseModel):
     counterfactuals: list[CounterfactualItem] = Field(default_factory=list)
 
 
+class WinnerChange(BaseModel):
+    """One local weight change that displaced the original winner or produced a tie."""
+
+    criterion_name: str
+    direction: Literal["increase", "decrease"]
+    leaders: list[str] = Field(min_length=1)
+
+
 class SensitivityReport(BaseModel):
     """How stable is the ranking across weight perturbations?"""
 
     overall_stability: float = Field(
-        ge=0.0, le=1.0,
+        ge=0.0,
+        le=1.0,
         description="1.0 = completely stable across weight perturbations",
     )
+    winner_stability: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+        description="Fraction of active weight shifts preserving the unique winner, if any",
+    )
+    winner_checks: int = Field(default=0, ge=0)
+    winner_changes: list[WinnerChange] = Field(default_factory=list)
     unstable_pairs: list[tuple[str, str]] = Field(
         default_factory=list,
         description="Option pairs whose relative ranking is sensitive to weight changes",
     )
     weight_sensitivity: dict[str, float] = Field(
         default_factory=dict,
-        description="Per-criterion: how much ranking changes with ±10% weight shift",
+        description="Per-criterion: how much ranking changes with the configured weight shift",
     )
+
+
+class WeightRobustness(BaseModel):
+    """Rank shares under sampled preferences with all observations held fixed."""
+
+    samples: int
+    seed: int
+    concentration: float
+    first_place_share: dict[str, float]
+    mean_rank: dict[str, float]
+    tied_first_share: float
+    example_winning_weights: dict[str, dict[str, float]]
 
 
 class DecisionOutput(BaseModel):
     """Full output contract for ADI decision engine."""
 
-    best_option: str = Field(description="Name of the top-ranked non-eliminated option")
+    best_option: str | None = Field(description="Unique eligible winner, otherwise null")
+    status: Literal["ranked", "tie", "infeasible"]
+    leaders: list[str]
+    effective_weights: dict[str, float]
+    weight_robustness: WeightRobustness | None = None
     ranking: list[OptionResult] = Field(description="All options sorted by rank (1=best)")
     overall_confidence: float = Field(ge=0.0, le=1.0)
     policy_applied: str = Field(description="Policy name that was applied")
@@ -99,7 +134,8 @@ class ScenarioResult(BaseModel):
 
     scenario_label: str
     changes: dict[str, float | str] = Field(default_factory=dict)
-    best_option: str = ""
+    best_option: str | None = None
+    leaders: list[str] = Field(default_factory=list)
     confidence: float = Field(ge=0.0, le=1.0, default=0.0)
     ranking: list[str] = Field(
         default_factory=list,
@@ -115,7 +151,7 @@ class ScenarioComparison(BaseModel):
         ge=0.0,
         le=1.0,
         default=0.0,
-        description="Fraction of scenarios where #1 matches the base case",
+        description="Fraction including base that share its nonempty set of leaders",
     )
     robust_options: list[str] = Field(
         default_factory=list,
@@ -123,7 +159,7 @@ class ScenarioComparison(BaseModel):
     )
     critical_thresholds: dict[str, float] = Field(
         default_factory=dict,
-        description="Path -> value at which the best option flips",
+        description="Path to midpoint of adjacent tested values with different winners (estimate)",
     )
 
 
