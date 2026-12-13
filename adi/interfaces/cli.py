@@ -156,5 +156,17 @@ def review_case(
         raise typer.BadParameter(str(exc)) from exc
 
 
+@app.command("robust")
+def robust_case(plan_file: Path):
+    """Analyze a trusted, fixed-scale plan locally. Includes provisional scores."""
+    from adi.robust import Plan, analyze
+
+    try:
+        plan = Plan.model_validate_json(plan_file.read_bytes())
+        typer.echo(analyze(plan).model_dump_json(indent=2))
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
 if __name__ == "__main__":
     app()

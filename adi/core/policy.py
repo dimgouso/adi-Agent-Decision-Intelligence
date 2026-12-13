@@ -62,8 +62,8 @@ class Policy(BaseModel):
         ge=0.0,
         le=1.0,
         description=(
-            "RISK_AVERSE: penalizes options with high score variance across criteria. "
-            "0 = no variance penalty."
+            "RISK_AVERSE: blends the score toward the worst active criterion. "
+            "0 = no downside penalty."
         ),
     )
     exploration_bonus_factor: float = Field(
@@ -71,7 +71,7 @@ class Policy(BaseModel):
         ge=0.0,
         le=1.0,
         description=(
-            "EXPLORATORY: boosts options that score very differently from frontrunner. "
+            "EXPLORATORY: monotone uplift for intermediate scores. "
             "0 = no exploration bonus."
         ),
     )

@@ -5,16 +5,19 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, StrictBool
 
+from adi import __version__
 from adi.governance import Case
 from adi.interfaces.governed import Measurements
+from adi.robust import Plan, Query, answer, guarded
 from adi.schemas.decision_output import DecisionOutput
 from adi.schemas.decision_request import DecisionRequest
 
 app = FastAPI(
     title="ADI — Agent Decision Intelligence",
     description="Structured decision making with policy, explainability, and confidence.",
-    version="0.1.1",
+    version=__version__,
 )
 
 
@@ -80,3 +83,29 @@ def create_governed_app(case: Case, *, records: Path | None = None) -> FastAPI:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     return governed
+
+
+class Answers(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    answers: list[StrictBool]
+
+
+def create_robust_app(plan: Plan, case: Case, *, baseline: str) -> FastAPI:
+    """Stateless host-pinned endpoint. Replay the ordered binary answers on each request."""
+    service = FastAPI(title="ADI Robust", version=app.version)
+    trusted = plan.model_copy(deep=True)
+    evidence = case.model_copy(deep=True)
+    guarded(trusted, evidence, baseline=baseline)
+
+    @service.post("/robust")
+    def assess(inputs: Answers) -> dict:
+        current = trusted
+        response = guarded(current, evidence, baseline=baseline)
+        for choice in inputs.answers:
+            if response["action"] != "ASK":
+                raise HTTPException(status_code=422, detail="No outstanding preference question")
+            current = answer(current, Query.model_validate(response["query"]), at_least=choice)
+            response = guarded(current, evidence, baseline=baseline)
+        return response
+
+    return service

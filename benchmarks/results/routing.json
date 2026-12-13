@@ -1,0 +1,341 @@
+{
+  "RouterBench": {
+    "tasks": 7,
+    "models": 11,
+    "rows": 77,
+    "excluded": [],
+    "methods": {
+      "cheapest": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.549143,
+          "reported_cost": 0.122571,
+          "regret": 0.146581,
+          "questions": 0,
+          "mean_task_worst": 0.244488,
+          "worst": 0.353848
+        }
+      },
+      "quality": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.833857,
+          "reported_cost": 7.577714,
+          "regret": 0.101626,
+          "questions": 0,
+          "mean_task_worst": 0.220189,
+          "worst": 0.272376
+        }
+      },
+      "weighted": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.672143,
+          "reported_cost": 0.449857,
+          "regret": 0.096448,
+          "questions": 0,
+          "mean_task_worst": 0.135151,
+          "worst": 0.305425
+        }
+      },
+      "topsis": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.751429,
+          "reported_cost": 7.232571,
+          "regret": 0.124813,
+          "questions": 0,
+          "mean_task_worst": 0.231045,
+          "worst": 0.305425
+        }
+      },
+      "bayes": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.676429,
+          "reported_cost": 0.448714,
+          "regret": 0.093014,
+          "questions": 0,
+          "mean_task_worst": 0.131025,
+          "worst": 0.305425
+        }
+      },
+      "minimax": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.679143,
+          "reported_cost": 0.493143,
+          "regret": 0.094164,
+          "questions": 0,
+          "mean_task_worst": 0.136621,
+          "worst": 0.305425
+        }
+      },
+      "known_weight": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.727238,
+          "reported_cost": 2.797524,
+          "regret": 0.045079,
+          "questions": null,
+          "mean_task_worst": 0.088472,
+          "worst": 0.235481
+        }
+      },
+      "active": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.727238,
+          "reported_cost": 2.797524,
+          "regret": 0.045079,
+          "questions": 1.47619,
+          "mean_task_worst": 0.088472,
+          "worst": 0.235481
+        }
+      }
+    },
+    "risk_coverage": {
+      "0.05": {
+        "coverage": 0.0,
+        "conditional": null
+      },
+      "0.1": {
+        "coverage": 0.142857,
+        "conditional": {
+          "performance": 0.333,
+          "reported_cost": 0.031,
+          "regret": 0.231289,
+          "questions": 0,
+          "mean_task_worst": 0.305425,
+          "worst": 0.305425
+        }
+      },
+      "0.15": {
+        "coverage": 0.428571,
+        "conditional": {
+          "performance": 0.556667,
+          "reported_cost": 0.54,
+          "regret": 0.165616,
+          "questions": 0,
+          "mean_task_worst": 0.236233,
+          "worst": 0.305425
+        }
+      },
+      "0.2": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.679143,
+          "reported_cost": 0.493143,
+          "regret": 0.094164,
+          "questions": 0,
+          "mean_task_worst": 0.136621,
+          "worst": 0.305425
+        }
+      },
+      "0.25": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.679143,
+          "reported_cost": 0.493143,
+          "regret": 0.094164,
+          "questions": 0,
+          "mean_task_worst": 0.136621,
+          "worst": 0.305425
+        }
+      },
+      "0.3": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.679143,
+          "reported_cost": 0.493143,
+          "regret": 0.094164,
+          "questions": 0,
+          "mean_task_worst": 0.136621,
+          "worst": 0.305425
+        }
+      },
+      "0.4": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.679143,
+          "reported_cost": 0.493143,
+          "regret": 0.094164,
+          "questions": 0,
+          "mean_task_worst": 0.136621,
+          "worst": 0.305425
+        }
+      },
+      "1.0": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.679143,
+          "reported_cost": 0.493143,
+          "regret": 0.094164,
+          "questions": 0,
+          "mean_task_worst": 0.136621,
+          "worst": 0.305425
+        }
+      }
+    }
+  },
+  "LLMRouterBench": {
+    "tasks": 10,
+    "models": 12,
+    "rows": 129,
+    "excluded": [
+      "GPT-5-Chat"
+    ],
+    "methods": {
+      "cheapest": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.43324,
+          "reported_cost": 1.623,
+          "regret": 0.139118,
+          "questions": 0,
+          "mean_task_worst": 0.218034,
+          "worst": 0.575451
+        }
+      },
+      "quality": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.65623,
+          "reported_cost": 41.632,
+          "regret": 0.123701,
+          "questions": 0,
+          "mean_task_worst": 0.239225,
+          "worst": 0.445197
+        }
+      },
+      "weighted": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.52147,
+          "reported_cost": 2.253,
+          "regret": 0.079976,
+          "questions": 0,
+          "mean_task_worst": 0.135258,
+          "worst": 0.281168
+        }
+      },
+      "topsis": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.65623,
+          "reported_cost": 41.632,
+          "regret": 0.123701,
+          "questions": 0,
+          "mean_task_worst": 0.239225,
+          "worst": 0.445197
+        }
+      },
+      "bayes": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.55078,
+          "reported_cost": 2.193,
+          "regret": 0.057029,
+          "questions": 0,
+          "mean_task_worst": 0.107141,
+          "worst": 0.267478
+        }
+      },
+      "minimax": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.52764,
+          "reported_cost": 3.051,
+          "regret": 0.090158,
+          "questions": 0,
+          "mean_task_worst": 0.138908,
+          "worst": 0.267478
+        }
+      },
+      "known_weight": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.57616,
+          "reported_cost": 15.359333,
+          "regret": 0.040418,
+          "questions": null,
+          "mean_task_worst": 0.088286,
+          "worst": 0.233442
+        }
+      },
+      "active": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.57616,
+          "reported_cost": 15.359333,
+          "regret": 0.040418,
+          "questions": 1.066667,
+          "mean_task_worst": 0.088286,
+          "worst": 0.233442
+        }
+      }
+    },
+    "risk_coverage": {
+      "0.05": {
+        "coverage": 0.0,
+        "conditional": null
+      },
+      "0.1": {
+        "coverage": 0.0,
+        "conditional": null
+      },
+      "0.15": {
+        "coverage": 0.0,
+        "conditional": null
+      },
+      "0.2": {
+        "coverage": 0.0,
+        "conditional": null
+      },
+      "0.25": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.52764,
+          "reported_cost": 3.051,
+          "regret": 0.090158,
+          "questions": 0,
+          "mean_task_worst": 0.138908,
+          "worst": 0.267478
+        }
+      },
+      "0.3": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.52764,
+          "reported_cost": 3.051,
+          "regret": 0.090158,
+          "questions": 0,
+          "mean_task_worst": 0.138908,
+          "worst": 0.267478
+        }
+      },
+      "0.4": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.52764,
+          "reported_cost": 3.051,
+          "regret": 0.090158,
+          "questions": 0,
+          "mean_task_worst": 0.138908,
+          "worst": 0.267478
+        }
+      },
+      "1.0": {
+        "coverage": 1.0,
+        "conditional": {
+          "performance": 0.52764,
+          "reported_cost": 3.051,
+          "regret": 0.090158,
+          "questions": 0,
+          "mean_task_worst": 0.138908,
+          "worst": 0.267478
+        }
+      }
+    }
+  }
+}

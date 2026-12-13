@@ -111,3 +111,7 @@ python -m benchmarks.run
 The first module fetches missing files from GitHub by commit and checks SHA-256 for all 30 inputs. A digest mismatch stops execution. The second verifies the cache again and runs offline. It imports the unmodified scoring modules directly, so use an environment without separately installed PyMCDM or pyDecision packages. Generated tables replace the four files under `benchmarks/results/`. Source data and third-party Python files remain in the ignored local cache and retain their upstream terms.
 
 The recorded run used Python 3.13.3, NumPy 2.2.6, SciPy 1.17.0, Pydantic 2.12.5, pandas 2.3.3 and Matplotlib 3.10.8. Library versions and hardware can affect last-place digits. See [problem construction](problems.py) and [the evaluation code](run.py) for exact conventions.
+
+## ADI 2.0 audits
+
+Run `python -m benchmarks.dominance` for the governance grid and `python -m benchmarks.routing` for offline held-out selection. The latter uses [published model scores and costs](routing.csv) from [RouterBench Table 1](https://arxiv.org/html/2403.12031v1) and [LLMRouterBench Tables 5 and 6](https://arxiv.org/html/2601.07206v1). The [draft manuscript](../docs/PAPER.md) details units, exclusions, assumptions, scale sensitivity and the historical comparison. No original prompts or model responses are included.

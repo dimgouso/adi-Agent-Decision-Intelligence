@@ -1,0 +1,20 @@
+{
+  "balanced": {
+    "cases": 4235,
+    "weaker_first": 0,
+    "ties": 0,
+    "weaker_released": 0
+  },
+  "risk_averse": {
+    "cases": 4235,
+    "weaker_first": 0,
+    "ties": 0,
+    "weaker_released": 0
+  },
+  "exploratory": {
+    "cases": 4235,
+    "weaker_first": 0,
+    "ties": 0,
+    "weaker_released": 0
+  }
+}

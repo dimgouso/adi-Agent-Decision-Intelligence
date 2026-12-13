@@ -5,8 +5,8 @@ Implements two scoring methods:
 2. TOPSIS: distance-based, captures how close to ideal
 
 Policy modifiers are applied after base scoring:
-- risk_averse: variance penalty
-- exploratory: exploration bonus for diverse options
+- risk_averse: downside penalty
+- exploratory: monotone uplift
 """
 
 from __future__ import annotations
@@ -129,45 +129,24 @@ def apply_variance_penalty(
     weights: np.ndarray,
     variance_penalty_factor: float,
 ) -> np.ndarray:
-    """
-    RISK_AVERSE modifier: penalize options with high variance across weighted criteria.
-    An option with very uneven criterion scores is riskier than one with balanced scores.
-    """
-    if variance_penalty_factor == 0.0:
-        return scores
+    """Blend the score with its weakest active input without reversing dominance.
 
-    filled = np.where(np.isnan(matrix), 0.0, matrix)
-    weighted_vals = filled * weights[np.newaxis, :]
-    # variance per option (higher = riskier)
-    variance = np.var(weighted_vals, axis=1)
-    max_var = variance.max()
-    if max_var == 0.0:
+    The argument name is retained for existing policy files. Its value controls
+    downside aversion. The blend has a positive base coefficient even at one.
+    """
+    if not variance_penalty_factor:
         return scores
-
-    normalized_var = variance / max_var
-    penalties = 1.0 - (variance_penalty_factor * normalized_var)
-    return scores * penalties
+    floor = np.min(np.nan_to_num(matrix[:, weights > 0], nan=0.0), axis=1)
+    alpha = variance_penalty_factor / (1 + variance_penalty_factor)
+    return (1 - alpha) * scores + alpha * np.minimum(scores, floor)
 
 
 def apply_exploration_bonus(
     scores: np.ndarray,
     exploration_bonus_factor: float,
 ) -> np.ndarray:
-    """
-    EXPLORATORY modifier: boost options that are 'different' from the frontrunner.
-    Options far from the current max score get a small bonus to encourage diversity.
-    """
-    if exploration_bonus_factor == 0.0:
-        return scores
-
-    max_score = scores.max()
-    if max_score == 0.0:
-        return scores
-
-    distance_from_top = max_score - scores
-    normalized_distance = distance_from_top / max_score
-    bonuses = exploration_bonus_factor * normalized_distance
-    return scores + bonuses
+    """Monotone, bounded uplift for intermediate utilities on the unit scale."""
+    return scores + exploration_bonus_factor * scores * (scores.max(initial=0.0) - scores)
 
 
 def score_options(
@@ -202,7 +181,8 @@ def score_options(
     adjusted = raw_scores.copy()
 
     if policy.strategy == PolicyStrategy.RISK_AVERSE:
-        adjusted = apply_variance_penalty(adjusted, matrix, weights, policy.variance_penalty_factor)
+        inputs = matrix * confidence_matrix if use_cell else matrix
+        adjusted = apply_variance_penalty(adjusted, inputs, weights, policy.variance_penalty_factor)
     elif policy.strategy == PolicyStrategy.EXPLORATORY:
         adjusted = apply_exploration_bonus(adjusted, policy.exploration_bonus_factor)
 

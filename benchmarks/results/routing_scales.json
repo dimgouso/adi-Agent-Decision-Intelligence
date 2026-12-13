@@ -1,0 +1,68 @@
+{
+  "0.5": {
+    "RouterBench": {
+      "cheapest": 0.138127,
+      "quality": 0.105198,
+      "weighted": 0.096769,
+      "topsis": 0.118711,
+      "bayes": 0.087684,
+      "minimax": 0.097866,
+      "known_weight": 0.045418,
+      "active": 0.045418
+    },
+    "LLMRouterBench": {
+      "cheapest": 0.13935,
+      "quality": 0.131312,
+      "weighted": 0.056263,
+      "topsis": 0.131312,
+      "bayes": 0.056263,
+      "minimax": 0.098098,
+      "known_weight": 0.032394,
+      "active": 0.032394
+    }
+  },
+  "1.0": {
+    "RouterBench": {
+      "cheapest": 0.146581,
+      "quality": 0.101626,
+      "weighted": 0.096448,
+      "topsis": 0.124813,
+      "bayes": 0.093014,
+      "minimax": 0.094164,
+      "known_weight": 0.045079,
+      "active": 0.045079
+    },
+    "LLMRouterBench": {
+      "cheapest": 0.139118,
+      "quality": 0.123701,
+      "weighted": 0.079976,
+      "topsis": 0.123701,
+      "bayes": 0.057029,
+      "minimax": 0.090158,
+      "known_weight": 0.040418,
+      "active": 0.040418
+    }
+  },
+  "2.0": {
+    "RouterBench": {
+      "cheapest": 0.157157,
+      "quality": 0.089829,
+      "weighted": 0.087682,
+      "topsis": 0.123382,
+      "bayes": 0.087682,
+      "minimax": 0.09167,
+      "known_weight": 0.042386,
+      "active": 0.042386
+    },
+    "LLMRouterBench": {
+      "cheapest": 0.14054,
+      "quality": 0.105794,
+      "weighted": 0.080243,
+      "topsis": 0.105794,
+      "bayes": 0.080243,
+      "minimax": 0.084435,
+      "known_weight": 0.039981,
+      "active": 0.039981
+    }
+  }
+}

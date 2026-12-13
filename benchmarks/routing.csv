@@ -1,0 +1,207 @@
+suite,task,model,performance,reported_cost
+RouterBench,MMLU,WizardLM 13B,0.568,0.122
+RouterBench,MT-Bench,WizardLM 13B,0.796,0.006
+RouterBench,MBPP,WizardLM 13B,0.364,0.011
+RouterBench,HellaSwag,WizardLM 13B,0.636,0.727
+RouterBench,Winogrande,WizardLM 13B,0.512,0.040
+RouterBench,GSM8k,WizardLM 13B,0.510,0.354
+RouterBench,ARC,WizardLM 13B,0.660,0.068
+RouterBench,MMLU,Mistral 7B,0.562,0.081
+RouterBench,MT-Bench,Mistral 7B,0.779,0.003
+RouterBench,MBPP,Mistral 7B,0.349,0.006
+RouterBench,HellaSwag,Mistral 7B,0.541,0.485
+RouterBench,Winogrande,Mistral 7B,0.562,0.027
+RouterBench,GSM8k,Mistral 7B,0.409,0.210
+RouterBench,ARC,Mistral 7B,0.642,0.046
+RouterBench,MMLU,Mixtral 8x7B,0.733,0.245
+RouterBench,MT-Bench,Mixtral 8x7B,0.921,0.012
+RouterBench,MBPP,Mixtral 8x7B,0.573,0.023
+RouterBench,HellaSwag,Mixtral 8x7B,0.707,1.455
+RouterBench,Winogrande,Mixtral 8x7B,0.677,0.081
+RouterBench,GSM8k,Mixtral 8x7B,0.515,0.594
+RouterBench,ARC,Mixtral 8x7B,0.844,0.137
+RouterBench,MMLU,Code Llama 34B,0.569,0.317
+RouterBench,MT-Bench,Code Llama 34B,0.796,0.015
+RouterBench,MBPP,Code Llama 34B,0.465,0.021
+RouterBench,HellaSwag,Code Llama 34B,0.525,1.882
+RouterBench,Winogrande,Code Llama 34B,0.617,0.104
+RouterBench,GSM8k,Code Llama 34B,0.462,0.752
+RouterBench,ARC,Code Llama 34B,0.644,0.177
+RouterBench,MMLU,Yi 34B,0.743,0.326
+RouterBench,MT-Bench,Yi 34B,0.938,0.018
+RouterBench,MBPP,Yi 34B,0.333,0.031
+RouterBench,HellaSwag,Yi 34B,0.931,1.938
+RouterBench,Winogrande,Yi 34B,0.748,0.107
+RouterBench,GSM8k,Yi 34B,0.552,0.867
+RouterBench,ARC,Yi 34B,0.882,0.182
+RouterBench,MMLU,GPT-3.5,0.720,0.408
+RouterBench,MT-Bench,GPT-3.5,0.908,0.026
+RouterBench,MBPP,GPT-3.5,0.651,0.044
+RouterBench,HellaSwag,GPT-3.5,0.816,2.426
+RouterBench,Winogrande,GPT-3.5,0.630,0.134
+RouterBench,GSM8k,GPT-3.5,0.601,1.170
+RouterBench,ARC,GPT-3.5,0.855,0.228
+RouterBench,MMLU,Claude Instant V1,0.384,0.327
+RouterBench,MT-Bench,Claude Instant V1,0.863,0.030
+RouterBench,MBPP,Claude Instant V1,0.550,0.064
+RouterBench,HellaSwag,Claude Instant V1,0.801,1.943
+RouterBench,Winogrande,Claude Instant V1,0.512,0.108
+RouterBench,GSM8k,Claude Instant V1,0.626,1.300
+RouterBench,ARC,Claude Instant V1,0.821,0.183
+RouterBench,MMLU,Llama 70B,0.647,0.367
+RouterBench,MT-Bench,Llama 70B,0.854,0.022
+RouterBench,MBPP,Llama 70B,0.302,0.039
+RouterBench,HellaSwag,Llama 70B,0.736,2.183
+RouterBench,Winogrande,Llama 70B,0.504,0.121
+RouterBench,GSM8k,Llama 70B,0.529,0.870
+RouterBench,ARC,Llama 70B,0.794,0.205
+RouterBench,MMLU,Claude V1,0.475,3.269
+RouterBench,MT-Bench,Claude V1,0.938,0.361
+RouterBench,MBPP,Claude V1,0.527,0.607
+RouterBench,HellaSwag,Claude V1,0.841,19.43
+RouterBench,Winogrande,Claude V1,0.570,1.077
+RouterBench,GSM8k,Claude V1,0.653,11.09
+RouterBench,ARC,Claude V1,0.889,1.829
+RouterBench,MMLU,Claude V2,0.619,3.270
+RouterBench,MT-Bench,Claude V2,0.854,0.277
+RouterBench,MBPP,Claude V2,0.605,0.770
+RouterBench,HellaSwag,Claude V2,0.421,19.50
+RouterBench,Winogrande,Claude V2,0.446,1.081
+RouterBench,GSM8k,Claude V2,0.664,13.49
+RouterBench,ARC,Claude V2,0.546,1.833
+RouterBench,MMLU,GPT-4,0.828,4.086
+RouterBench,MT-Bench,GPT-4,0.971,0.721
+RouterBench,MBPP,GPT-4,0.682,1.235
+RouterBench,HellaSwag,GPT-4,0.923,24.29
+RouterBench,Winogrande,GPT-4,0.858,1.346
+RouterBench,GSM8k,GPT-4,0.654,19.08
+RouterBench,ARC,GPT-4,0.921,2.286
+LLMRouterBench,AIME,Claude-v4,0.3667,1.26
+LLMRouterBench,LMB,Claude-v4,0.6116,1.91
+LLMRouterBench,LCB,Claude-v4,0.5810,14.20
+LLMRouterBench,SWE,Claude-v4,0.3460,35.72
+LLMRouterBench,GPQA,Claude-v4,0.6869,2.65
+LLMRouterBench,HLE,Claude-v4,0.0482,23.71
+LLMRouterBench,MP,Claude-v4,0.8317,23.40
+LLMRouterBench,SQA,Claude-v4,0.1514,7.33
+LLMRouterBench,AHARD,Claude-v4,0.5467,15.94
+LLMRouterBench,Tau2,Claude-v4,0.4928,103.72
+LLMRouterBench,AIME,DeepSeek-R1,0.8500,2.09
+LLMRouterBench,LMB,DeepSeek-R1,0.7769,2.70
+LLMRouterBench,LCB,DeepSeek-R1,0.8009,30.46
+LLMRouterBench,SWE,DeepSeek-R1,0.2860,10.03
+LLMRouterBench,GPQA,DeepSeek-R1,0.7980,3.25
+LLMRouterBench,HLE,DeepSeek-R1,0.1599,72.03
+LLMRouterBench,MP,DeepSeek-R1,0.8423,24.62
+LLMRouterBench,SQA,DeepSeek-R1,0.2712,6.19
+LLMRouterBench,AHARD,DeepSeek-R1,0.6353,8.52
+LLMRouterBench,Tau2,DeepSeek-R1,0.3777,37.08
+LLMRouterBench,AIME,DeepSeek-V3,0.4333,0.15
+LLMRouterBench,LMB,DeepSeek-V3,0.6198,0.17
+LLMRouterBench,LCB,DeepSeek-V3,0.6664,1.53
+LLMRouterBench,SWE,DeepSeek-V3,0.2500,2.31
+LLMRouterBench,GPQA,DeepSeek-V3,0.5960,0.18
+LLMRouterBench,HLE,DeepSeek-V3,0.0361,1.93
+LLMRouterBench,MP,DeepSeek-V3,0.7800,1.76
+LLMRouterBench,SQA,DeepSeek-V3,0.2776,0.48
+LLMRouterBench,AHARD,DeepSeek-V3,0.6013,0.80
+LLMRouterBench,Tau2,DeepSeek-V3,0.0719,6.92
+LLMRouterBench,AIME,DS-V3.1-Tms,0.5500,0.17
+LLMRouterBench,LMB,DS-V3.1-Tms,0.7355,0.19
+LLMRouterBench,LCB,DS-V3.1-Tms,0.6730,1.19
+LLMRouterBench,SWE,DS-V3.1-Tms,0.2540,2.30
+LLMRouterBench,GPQA,DS-V3.1-Tms,0.7626,0.25
+LLMRouterBench,HLE,DS-V3.1-Tms,0.0894,4.35
+LLMRouterBench,MP,DS-V3.1-Tms,0.8403,1.67
+LLMRouterBench,SQA,DS-V3.1-Tms,0.2446,0.80
+LLMRouterBench,AHARD,DS-V3.1-Tms,0.6627,1.08
+LLMRouterBench,Tau2,DS-V3.1-Tms,0.4676,17.38
+LLMRouterBench,AIME,Gemini-Flash,0.6333,2.25
+LLMRouterBench,LMB,Gemini-Flash,0.7355,1.90
+LLMRouterBench,LCB,Gemini-Flash,0.6000,6.16
+LLMRouterBench,SWE,Gemini-Flash,0.1820,3.94
+LLMRouterBench,GPQA,Gemini-Flash,0.6616,2.65
+LLMRouterBench,HLE,Gemini-Flash,0.0778,71.07
+LLMRouterBench,MP,Gemini-Flash,0.8093,10.96
+LLMRouterBench,SQA,Gemini-Flash,0.2982,0.63
+LLMRouterBench,AHARD,Gemini-Flash,0.5553,5.49
+LLMRouterBench,Tau2,Gemini-Flash,0.3237,5.80
+LLMRouterBench,AIME,Gemini-Pro,0.8500,9.18
+LLMRouterBench,LMB,Gemini-Pro,0.5041,10.96
+LLMRouterBench,LCB,Gemini-Pro,0.7915,142.59
+LLMRouterBench,SWE,Gemini-Pro,0.3460,80.32
+LLMRouterBench,GPQA,Gemini-Pro,0.8485,16.59
+LLMRouterBench,HLE,Gemini-Pro,0.2169,277.72
+LLMRouterBench,MP,Gemini-Pro,0.8567,117.18
+LLMRouterBench,SQA,Gemini-Pro,0.5377,41.12
+LLMRouterBench,AHARD,Gemini-Pro,0.7700,34.63
+LLMRouterBench,Tau2,Gemini-Pro,0.4317,38.25
+LLMRouterBench,AIME,GLM-4.6,0.8167,2.79
+LLMRouterBench,LMB,GLM-4.6,0.6364,4.02
+LLMRouterBench,LCB,GLM-4.6,0.6313,2.32
+LLMRouterBench,SWE,GLM-4.6,0.2180,5.10
+LLMRouterBench,GPQA,GLM-4.6,0.7525,5.35
+LLMRouterBench,HLE,GLM-4.6,0.1552,100.59
+LLMRouterBench,MP,GLM-4.6,0.8033,30.60
+LLMRouterBench,SQA,GLM-4.6,0.2568,26.54
+LLMRouterBench,AHARD,GLM-4.6,0.6640,2.51
+LLMRouterBench,Tau2,GLM-4.6,0.5396,27.61
+LLMRouterBench,AIME,GPT-5,0.8833,4.57
+LLMRouterBench,LMB,GPT-5,0.7934,4.09
+LLMRouterBench,LCB,GPT-5,0.8645,54.92
+LLMRouterBench,SWE,GPT-5,0.1580,24.27
+LLMRouterBench,GPQA,GPT-5,0.8485,7.94
+LLMRouterBench,HLE,GPT-5,0.2632,137.59
+LLMRouterBench,MP,GPT-5,0.8737,36.17
+LLMRouterBench,SQA,GPT-5,0.4790,57.25
+LLMRouterBench,AHARD,GPT-5,0.6973,27.85
+LLMRouterBench,Tau2,GPT-5,0.7014,61.67
+LLMRouterBench,AIME,GPT-5-Chat,0.7167,0.08
+LLMRouterBench,LMB,GPT-5-Chat,0.5785,1.57
+LLMRouterBench,LCB,GPT-5-Chat,0.6218,4.02
+LLMRouterBench,SWE,GPT-5-Chat,0.0880,11.52
+LLMRouterBench,GPQA,GPT-5-Chat,0.7374,1.85
+LLMRouterBench,HLE,GPT-5-Chat,0.0570,18.41
+LLMRouterBench,MP,GPT-5-Chat,0.8140,13.44
+LLMRouterBench,SQA,GPT-5-Chat,0.4050,2.37
+LLMRouterBench,AHARD,GPT-5-Chat,0.6887,6.97
+LLMRouterBench,AIME,Intern-S1,0.4833,0.46
+LLMRouterBench,LMB,Intern-S1,0.6860,0.50
+LLMRouterBench,LCB,Intern-S1,0.4919,7.10
+LLMRouterBench,SWE,Intern-S1,0.0780,2.86
+LLMRouterBench,GPQA,Intern-S1,0.6566,0.81
+LLMRouterBench,HLE,Intern-S1,0.0885,11.09
+LLMRouterBench,MP,Intern-S1,0.8197,5.59
+LLMRouterBench,SQA,Intern-S1,0.1477,3.78
+LLMRouterBench,AHARD,Intern-S1,0.6707,1.99
+LLMRouterBench,Tau2,Intern-S1,0.3273,13.28
+LLMRouterBench,AIME,Kimi-K2,0.6500,0.57
+LLMRouterBench,LMB,Kimi-K2,0.7190,0.60
+LLMRouterBench,LCB,Kimi-K2,0.6730,3.88
+LLMRouterBench,SWE,Kimi-K2,0.2340,4.79
+LLMRouterBench,GPQA,Kimi-K2,0.7323,0.63
+LLMRouterBench,HLE,Kimi-K2,0.0612,2.35
+LLMRouterBench,MP,Kimi-K2,0.8030,3.86
+LLMRouterBench,SQA,Kimi-K2,0.2903,0.46
+LLMRouterBench,AHARD,Kimi-K2,0.7107,1.70
+LLMRouterBench,Tau2,Kimi-K2,0.4892,27.90
+LLMRouterBench,AIME,Qwen3-235B,0.7667,0.31
+LLMRouterBench,LMB,Qwen3-235B,0.7603,0.23
+LLMRouterBench,LCB,Qwen3-235B,0.6417,1.04
+LLMRouterBench,SWE,Qwen3-235B,0.1620,1.36
+LLMRouterBench,GPQA,Qwen3-235B,0.5859,0.07
+LLMRouterBench,HLE,Qwen3-235B,0.0922,4.51
+LLMRouterBench,MP,Qwen3-235B,0.8277,1.80
+LLMRouterBench,SQA,Qwen3-235B,0.5377,0.20
+LLMRouterBench,AHARD,Qwen3-235B,0.7307,0.74
+LLMRouterBench,Tau2,Qwen3-235B,0.4029,11.67
+LLMRouterBench,AIME,Qwen3-Thinking,0.8667,1.13
+LLMRouterBench,LMB,Qwen3-Thinking,0.5289,1.04
+LLMRouterBench,LCB,Qwen3-Thinking,0.7839,14.74
+LLMRouterBench,SWE,Qwen3-Thinking,0.2140,8.88
+LLMRouterBench,GPQA,Qwen3-Thinking,0.8030,2.42
+LLMRouterBench,HLE,Qwen3-Thinking,0.0778,17.61
+LLMRouterBench,MP,Qwen3-Thinking,0.7947,25.64
+LLMRouterBench,SQA,Qwen3-Thinking,0.4827,12.04
+LLMRouterBench,AHARD,Qwen3-Thinking,0.7393,8.02
+LLMRouterBench,Tau2,Qwen3-Thinking,0.5360,28.44

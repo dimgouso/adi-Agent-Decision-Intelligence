@@ -1,0 +1,14 @@
+{
+  "curves": {"economy": [[0,0],[100,1]], "quality": [[0,0],[100,1]], "speed": [[0,0],[100,1]]},
+  "worlds": {"baseline": {"probability":1,"values":{
+    "Atlas":{"economy":95,"quality":50,"speed":70},
+    "Beacon":{"economy":80,"quality":80,"speed":80},
+    "Cedar":{"economy":55,"quality":98,"speed":85}
+  }}},
+  "profiles":{
+    "economy":{"probability":0.4,"weights":{"economy":1,"quality":0,"speed":0}},
+    "quality":{"probability":0.35,"weights":{"economy":0,"quality":1,"speed":0}},
+    "speed":{"probability":0.25,"weights":{"economy":0,"quality":0,"speed":1}}
+  },
+  "regret_budget":0.18
+}

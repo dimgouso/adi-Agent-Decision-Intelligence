@@ -1,6 +1,6 @@
 # ADI — Agent Decision Intelligence
 
-**Rank options and show which priorities would change the winner.**
+**Choose an option, ask a question, verify evidence or abstain.**
 
 [![CI](https://github.com/dimgouso/adi-Agent-Decision-Intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/dimgouso/adi-Agent-Decision-Intelligence/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/dimgouso/adi-Agent-Decision-Intelligence?sort=semver)](https://github.com/dimgouso/adi-Agent-Decision-Intelligence/releases)
@@ -8,6 +8,24 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 
 ADI is a Python decision engine for applications and AI agents. Give it alternatives, criteria, evidence and rules. It returns an auditable ranking, flags ties and infeasible decisions, and can replay different priorities without calling an LLM.
+
+## ADI 2.0 · How much could a decision cost you?
+
+Three suppliers lead on different criteria. Choosing Beacon costs at most **18 points** against the best supplier for each possible priority. If the acceptable loss is 10 points, ADI asks whether economy carries at least half the weight. The answer changes which supplier it chooses.
+
+[Download the interactive example](docs/playground.html) using GitHub’s download button and open it locally. Try a 10-point budget, widen the measurement range or clear one score. Export the plan to reproduce the decision in Python.
+
+```sh
+python -m pip install -e ".[cli]"
+adi robust examples/regret.json
+python -m examples.regret
+```
+
+[Robust decision guide](docs/ROBUST.md) · [Agent API example](examples/robust_agent.py) · [Research draft](docs/PAPER.md) · [Benchmark results](benchmarks/results/routing.json)
+
+The new engine uses fixed utility curves, Pareto screening and minimax regret over joint scenarios and preference profiles. It can update priors from evidence or user answers. Only the guarded path also requires evidence-backed agreement with the operating policy.
+
+**What held up in testing?** The revised policies ranked no dominated alternative first on a 4,235-pair grid per policy. Across 17 held-out tasks from published RouterBench and LLMRouterBench tables, expected utility had lower mean regret than static minimax in both suites. Asking simulated users matched the known-weight baseline at greater model cost than the prior-based rule. This measures task-level model selection. Prompt-level performance remains untested.
 
 ## A decision that looks stable
 
