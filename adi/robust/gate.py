@@ -35,13 +35,13 @@ def guarded(plan: Plan, case: Case, *, baseline: str) -> dict:
                 raise ValueError("The baseline must contain the submitted measurements")
 
     def hold(action, reason):
-        return dict(
-            action=action,
-            reason=reason,
-            best_option=None,
-            plan_digest=plan_digest,
-            case_digest=record.digest,
-        )
+        return {
+            "action": action,
+            "reason": reason,
+            "best_option": None,
+            "plan_digest": plan_digest,
+            "case_digest": record.digest,
+        }
 
     if record.report.status == "request_evidence" or any(
         c.status != "supported" for c in record.report.checks
@@ -73,11 +73,11 @@ def guarded(plan: Plan, case: Case, *, baseline: str) -> dict:
                 limit.constraint_type == "max_value" and hi > limit.threshold
             ):
                 return hold("ABSTAIN", "A scenario violates a hard threshold")
-    return dict(
-        action="DECIDE",
-        best_option=name,
-        worst_regret=result.regret[name],
-        plan_digest=plan_digest,
-        case_digest=record.digest,
-        reason=result.reason,
-    )
+    return {
+        "action": "DECIDE",
+        "best_option": name,
+        "worst_regret": result.regret[name],
+        "plan_digest": plan_digest,
+        "case_digest": record.digest,
+        "reason": result.reason,
+    }

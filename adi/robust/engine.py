@@ -115,15 +115,15 @@ def analyze(plan: Plan) -> Result:
         evpi = max(0.0, float(pw @ informed - eu.max()))
     query = _question(weights, keys, loss.max(axis=0), expected, pp)
     after = float(loss.max(axis=1).min(axis=1).max())
-    details = dict(
-        regret=dict(zip(names, regret.tolist(), strict=True)),
-        witnesses=witnesses,
-        dominated_by=dominated,
-        infeasible=sorted(excluded),
-        world_worst_after=after,
-        world_evpi=evpi,
-        expected_utility=None if eu is None else dict(zip(names, eu.tolist(), strict=True)),
-    )
+    details = {
+        "regret": dict(zip(names, regret.tolist(), strict=True)),
+        "witnesses": witnesses,
+        "dominated_by": dominated,
+        "infeasible": sorted(excluded),
+        "world_worst_after": after,
+        "world_evpi": evpi,
+        "expected_utility": None if eu is None else dict(zip(names, eu.tolist(), strict=True)),
+    }
     if len(leaders) == 1 and minimum <= plan.regret_budget + EPS:
         return Result(
             action="DECIDE",

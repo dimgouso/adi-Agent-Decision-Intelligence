@@ -1,5 +1,6 @@
 """Finite preference hypotheses and joint scenarios on fixed utility scales."""
 
+import itertools
 from typing import Annotated, Literal
 
 from pydantic import Field, FiniteFloat, model_validator
@@ -40,7 +41,7 @@ class Plan(Contract):
             if p.weights.keys() != self.curves.keys() or abs(sum(p.weights.values()) - 1) > 1e-10:
                 raise ValueError("Provide normalized weights for every criterion")
         for knots in self.curves.values():
-            if len(knots) < 2 or any(x >= y for (x, _), (y, _) in zip(knots, knots[1:])):
+            if len(knots) < 2 or any(x >= y for (x, _), (y, _) in itertools.pairwise(knots)):
                 raise ValueError("Utility knots need strictly increasing inputs")
             u = [y for _, y in knots]
             if u != sorted(u) and u != sorted(u, reverse=True):
