@@ -6,6 +6,7 @@ Policies are loadable from YAML packs or constructed inline.
 
 from __future__ import annotations
 
+import logging
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -108,7 +109,7 @@ class Policy(BaseModel):
         return self.model_dump()
 
     @classmethod
-    def balanced(cls) -> "Policy":
+    def balanced(cls) -> Policy:
         return cls(
             name="balanced",
             strategy=PolicyStrategy.BALANCED,
@@ -119,7 +120,7 @@ class Policy(BaseModel):
         )
 
     @classmethod
-    def risk_averse(cls) -> "Policy":
+    def risk_averse(cls) -> Policy:
         return cls(
             name="risk_averse",
             strategy=PolicyStrategy.RISK_AVERSE,
@@ -131,7 +132,7 @@ class Policy(BaseModel):
         )
 
     @classmethod
-    def exploratory(cls) -> "Policy":
+    def exploratory(cls) -> Policy:
         return cls(
             name="exploratory",
             strategy=PolicyStrategy.EXPLORATORY,
@@ -170,6 +171,8 @@ class PolicyRegistry:
     def load_from_yaml(self, path: Path) -> Policy:
         with open(path, encoding="utf-8") as f:
             data = yaml.safe_load(f)
+        if not isinstance(data, dict):
+            raise TypeError("A policy file must contain a mapping")
         policy_data = data.get("policy", data)
         policy = Policy.model_validate(policy_data)
         self._policies[policy.name] = policy
@@ -201,8 +204,8 @@ class PolicyRegistry:
                     p = self.load_from_yaml(yaml_path)
                     if p.name == name:
                         return
-                except Exception:
-                    continue
+                except (OSError, TypeError, ValueError, yaml.YAMLError) as exc:
+                    logging.getLogger(__name__).warning("Skipping policy %s: %s", yaml_path, exc)
 
     def list_available(self) -> list[str]:
         return list(self._policies.keys())

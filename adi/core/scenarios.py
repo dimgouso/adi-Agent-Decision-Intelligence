@@ -7,7 +7,8 @@ Paths: options.<option_name>.value.<criterion_name>, criteria.<criterion_name>.w
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from adi.schemas.decision_output import DecisionOutput, ScenarioComparison, ScenarioResult
 from adi.schemas.decision_request import DecisionRequest

@@ -23,7 +23,7 @@ class FuzzySet(BaseModel):
     high: tuple[FiniteFloat, FiniteFloat, FiniteFloat] = Field(description="(a, b, c) triangular")
 
     @model_validator(mode="after")
-    def ordered_triangles(self) -> "FuzzySet":
+    def ordered_triangles(self) -> FuzzySet:
         for a, b, c in (self.low, self.medium, self.high):
             if not a <= b <= c:
                 raise ValueError("Triangle parameters must be ordered")
@@ -43,7 +43,7 @@ class FuzzySetDefinition(BaseModel):
     )
 
     @model_validator(mode="after")
-    def valid_shape(self) -> "FuzzySetDefinition":
+    def valid_shape(self) -> FuzzySetDefinition:
         sizes = {"triangular": 3, "trapezoidal": 4, "gaussian": 2}
         if sizes.get(self.type) != len(self.params):
             raise ValueError("Unknown membership function or wrong number of parameters")
@@ -73,7 +73,7 @@ class Criterion(BaseModel):
     )
 
     @model_validator(mode="after")
-    def validate_scale(self) -> "Criterion":
+    def validate_scale(self) -> Criterion:
         if self.bounds is not None:
             if self.bounds[0] >= self.bounds[1]:
                 raise ValueError("bounds must be strictly increasing")
@@ -153,7 +153,7 @@ class Constraint(BaseModel):
     hard: bool = Field(default=True, description="Hard=eliminates violators; soft=penalizes")
 
     @model_validator(mode="after")
-    def validate_target(self) -> "Constraint":
+    def validate_target(self) -> Constraint:
         if self.constraint_type in (ConstraintType.MIN_VALUE, ConstraintType.MAX_VALUE):
             if not self.criterion_name or self.threshold is None:
                 raise ValueError("Threshold constraints require criterion_name and threshold")
@@ -222,7 +222,7 @@ class DecisionRequest(BaseModel):
         return criteria
 
     @model_validator(mode="after")
-    def all_option_values_reference_known_criteria(self) -> "DecisionRequest":
+    def all_option_values_reference_known_criteria(self) -> DecisionRequest:
         known = {c.name for c in self.criteria}
         if len(known) != len(self.criteria):
             raise ValueError("Criterion names must be unique")
@@ -239,7 +239,7 @@ class DecisionRequest(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def constraint_references_valid(self) -> "DecisionRequest":
+    def constraint_references_valid(self) -> DecisionRequest:
         known_options = {o.name for o in self.options}
         known_criteria = {c.name for c in self.criteria}
         for constraint in self.constraints:

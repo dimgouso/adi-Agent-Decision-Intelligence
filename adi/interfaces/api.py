@@ -32,8 +32,6 @@ def decide_endpoint(request: DecisionRequest) -> DecisionOutput:
         return decide(request)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Decision engine error: {e}")
 
 
 @app.get("/policies")

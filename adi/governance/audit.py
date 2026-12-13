@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -139,7 +139,7 @@ def govern(request: DecisionRequest, config: GovernanceConfig) -> DecisionRecord
     record = DecisionRecord(
         engine_version=__version__,
         numpy_version=np.__version__,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
         case=case,
         ranking=ranking,
         report=report,
@@ -159,7 +159,7 @@ def review(
         reviewer=reviewer,
         reason=reason,
         action=action,
-        reviewed_at=datetime.now(timezone.utc),
+        reviewed_at=datetime.now(UTC),
         parent_digest=record.digest,
     )
     revised = record.model_copy(deep=True)

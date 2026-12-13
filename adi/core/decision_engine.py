@@ -224,7 +224,7 @@ def compare(
     request: DecisionRequest,
     scenarios: list[dict[str, Any]],
     registry: PolicyRegistry | None = None,
-) -> "ScenarioComparison":
+) -> ScenarioComparison:
     """Compare multiple what-if scenarios; returns ScenarioComparison."""
     from adi.core.scenarios import compare_scenarios
 
@@ -232,11 +232,11 @@ def compare(
 
 
 def feedback(
-    feedback_input: "FeedbackInput",
+    feedback_input: FeedbackInput,
     decision: DecisionOutput,
     request: DecisionRequest,
     registry: PolicyRegistry | None = None,
-) -> "ProfileUpdate":
+) -> ProfileUpdate:
     """Process feedback and update the learning profile. Returns ProfileUpdate."""
     from adi.core.learning import LearningEngine
     from adi.schemas.decision_output import ProfileUpdate  # needed at runtime for construction

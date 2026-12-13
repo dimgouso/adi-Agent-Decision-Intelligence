@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Annotated
 
 import typer
 
@@ -18,28 +18,23 @@ app = typer.Typer(
 
 @app.command()
 def decide(
-    input_file: Optional[Path] = typer.Option(
-        None,
-        "--input",
-        "-i",
-        help="Path to JSON file containing a DecisionRequest.",
-    ),
-    policy: Optional[str] = typer.Option(
-        None,
-        "--policy",
-        "-p",
-        help="Override policy name (balanced / risk_averse / exploratory).",
-    ),
-    output_file: Optional[Path] = typer.Option(
-        None,
-        "--output",
-        "-o",
-        help="Write DecisionOutput JSON to this file (default: stdout).",
-    ),
-    pretty: bool = typer.Option(
-        True,
-        help="Pretty-print JSON output.",
-    ),
+    input_file: Annotated[
+        Path | None,
+        typer.Option("--input", "-i", help="Path to JSON file containing a DecisionRequest."),
+    ] = None,
+    policy: Annotated[
+        str | None,
+        typer.Option(
+            "--policy", "-p", help="Override policy name (balanced / risk_averse / exploratory)."
+        ),
+    ] = None,
+    output_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--output", "-o", help="Write DecisionOutput JSON to this file (default: stdout)."
+        ),
+    ] = None,
+    pretty: Annotated[bool, typer.Option(help="Pretty-print JSON output.")] = True,
 ) -> None:
     """Run the ADI decision pipeline on a DecisionRequest JSON file."""
     from adi.core.decision_engine import decide as _decide
@@ -65,7 +60,7 @@ def decide(
 
     try:
         request = DecisionRequest.model_validate(data)
-    except Exception as e:
+    except ValueError as e:
         typer.echo(f"Error: invalid DecisionRequest — {e}", err=True)
         raise typer.Exit(1)
 
@@ -96,7 +91,7 @@ def policies() -> None:
 
 @app.command()
 def validate(
-    input_file: Path = typer.Argument(..., help="Path to DecisionRequest JSON file."),
+    input_file: Annotated[Path, typer.Argument(help="Path to DecisionRequest JSON file.")],
 ) -> None:
     """Validate a DecisionRequest JSON file without running the engine."""
     from adi.schemas.decision_request import DecisionRequest
@@ -105,19 +100,19 @@ def validate(
         data = json.loads(input_file.read_text())
         DecisionRequest.model_validate(data)
         typer.echo(f"✓ Valid DecisionRequest in {input_file}")
-    except Exception as e:
+    except (ValueError, OSError) as e:
         typer.echo(f"✗ Validation failed: {e}", err=True)
         raise typer.Exit(1)
 
 
-def _print_record(record, destination: Optional[Path]):
+def _print_record(record, destination: Path | None):
     if destination:
         record.save(destination)
     typer.echo(json.dumps(record.public_result(), indent=2, ensure_ascii=False))
 
 
 @app.command("govern")
-def govern_case(case_file: Path, record: Optional[Path] = typer.Option(None, "--record")):
+def govern_case(case_file: Path, record: Annotated[Path | None, typer.Option("--record")] = None):
     """Assess a trusted case. Optionally keep the sensitive snapshot for local review."""
     from adi.governance import Case, govern
 
@@ -129,7 +124,7 @@ def govern_case(case_file: Path, record: Optional[Path] = typer.Option(None, "--
 
 
 @app.command()
-def replay(record: Path, digest: Optional[str] = typer.Option(None, "--digest")):
+def replay(record: Path, digest: Annotated[str | None, typer.Option("--digest")] = None):
     """Check a record against an optional separate receipt, then recompute its result."""
     from adi.governance import DecisionRecord
 
@@ -145,10 +140,10 @@ def replay(record: Path, digest: Optional[str] = typer.Option(None, "--digest"))
 @app.command("review")
 def review_case(
     record: Path,
-    reviewer: str = typer.Option(...),
-    reason: str = typer.Option(...),
-    action: str = typer.Option(...),
-    output: Path = typer.Option(...),
+    reviewer: Annotated[str, typer.Option()],
+    reason: Annotated[str, typer.Option()],
+    action: Annotated[str, typer.Option()],
+    output: Annotated[Path, typer.Option()],
 ):
     """Record a named approve/reject action in a new file."""
     from adi.governance import DecisionRecord, review

@@ -41,13 +41,13 @@ def serve(case: Case, incoming, outgoing, records: Path | None = None):
                 raise ValueError("Invalid request ID")
             params = msg.get("params", {})
             if not isinstance(params, dict):
-                raise ValueError("Invalid parameters")
+                raise TypeError("Invalid parameters")
             if method == "ping":
                 result = {}
             elif method == "initialize" and state == "new":
                 version = params.get("protocolVersion")
                 if not isinstance(version, str):
-                    raise ValueError("Missing protocol version")
+                    raise TypeError("Missing protocol version")
                 result = {
                     "protocolVersion": version if version in VERSIONS else VERSIONS[0],
                     "capabilities": {"tools": {}},
@@ -86,7 +86,7 @@ def serve(case: Case, incoming, outgoing, records: Path | None = None):
             response = {"result": result}
         except json.JSONDecodeError:
             response = {"error": {"code": -32700, "message": "Parse error"}}
-        except ValueError as exc:
+        except (TypeError, ValueError) as exc:
             response = {
                 "error": {"code": -32600 if request_id is None else -32602, "message": str(exc)}
             }

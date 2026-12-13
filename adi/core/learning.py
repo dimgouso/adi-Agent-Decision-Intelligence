@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pydantic import BaseModel, Field
@@ -38,8 +38,8 @@ class UserProfile(BaseModel):
     fuzzy_overrides: dict[str, list[dict]] = Field(default_factory=dict)
     feedback_history: list[dict] = Field(default_factory=list)
     feedback_count: int = 0
-    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
+    updated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 def _normalize_weights(weights: dict[str, float]) -> dict[str, float]:
@@ -71,13 +71,13 @@ class LearningEngine:
             return None
         try:
             return UserProfile.model_validate(json.loads(path.read_text(encoding="utf-8")))
-        except Exception as exc:
+        except (OSError, ValueError) as exc:
             logger.warning("Failed to load profile '%s': %s", profile_id, exc)
             return None
 
     def save_profile(self, profile: UserProfile) -> None:
         self.profiles_dir.mkdir(parents=True, exist_ok=True)
-        profile.updated_at = datetime.now(timezone.utc).isoformat()
+        profile.updated_at = datetime.now(UTC).isoformat()
         self._get_profile_path(profile.profile_id).write_text(
             profile.model_dump_json(indent=2), encoding="utf-8"
         )
@@ -148,7 +148,7 @@ class LearningEngine:
                 ]
 
         raw.feedback_history.append(
-            {"timestamp": datetime.now(timezone.utc).isoformat(), "adjustments": update.weight_adjustments}
+            {"timestamp": datetime.now(UTC).isoformat(), "adjustments": update.weight_adjustments}
         )
         if len(raw.feedback_history) > MAX_FEEDBACK_HISTORY:
             raw.feedback_history = raw.feedback_history[-MAX_FEEDBACK_HISTORY:]

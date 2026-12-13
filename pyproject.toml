@@ -111,3 +111,6 @@ pythonpath = ["."]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint]
+extend-select = ["B008", "BLE001", "RUF022", "S112", "TRY004", "UP017", "UP035", "UP037", "UP045"]

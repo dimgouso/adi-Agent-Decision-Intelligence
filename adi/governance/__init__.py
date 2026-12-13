@@ -22,8 +22,8 @@ __all__ = [
     "Observation",
     "Outcome",
     "Question",
-    "SourceLineage",
     "ReadinessNetwork",
+    "SourceLineage",
     "govern",
     "review",
 ]
