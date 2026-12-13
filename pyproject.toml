@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "adi-decision"
 version = "2.0.0"
-description = "Structured multi-criteria decision intelligence for Python applications and LLM agents."
+description = "Multi-criteria decisions for Python and AI agents with fuzzy scoring, minimax regret, Bayesian updates and evidence checks."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -13,6 +13,11 @@ keywords = [
     "decision-making",
     "mcda",
     "ranking",
+    "minimax-regret",
+    "fuzzy-logic",
+    "topsis",
+    "decision-support",
+    "mcp",
     "explainability",
     "agent-tools",
     "llm-tools",
